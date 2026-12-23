@@ -57,8 +57,14 @@ typing = [
 ]
 
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+manifest-path = "rust/Cargo.toml"
+python-source = "src"
+module-name = "markupsafe._speedups"
+bindings = "pyo3"
 
 [tool.uv]
 default-groups = ["dev", "pre-commit", "tests", "typing"]
