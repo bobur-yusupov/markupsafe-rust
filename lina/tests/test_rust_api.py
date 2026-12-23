@@ -244,8 +244,8 @@ interp.close()
 
 @needs_interpreters
 def test_rust_subinterpreter_falls_back_to_native(tmp_path: Path) -> None:
-    """Known difference: the C extension supports subinterpreters, PyO3 does
-    not yet. This pins the current behaviour.
+    """Known difference: the C extension supports isolated subinterpreters,
+    PyO3 does not yet. This pins the current behaviour.
     """
     code = """
 from concurrent import interpreters
@@ -269,3 +269,25 @@ interp.close()
 """
     output = run_python(code, tmp_path).split()
     assert output == ["ImportError", "markupsafe._native"]
+
+
+@needs_interpreters
+def test_rust_loads_in_legacy_subinterpreter(tmp_path: Path) -> None:
+    """Only isolated subinterpreters reject the extension. Legacy ones, which
+    share the main GIL, load it.
+    """
+    code = """
+import _interpreters
+import markupsafe._speedups
+
+interp = _interpreters.create("legacy")
+error = _interpreters.run_string(interp, '''
+import markupsafe
+assert markupsafe._escape_inner("<") == "&lt;"
+assert markupsafe._escape_inner("\\\\ud800<") == "\\\\ud800&lt;"
+print(markupsafe._escape_inner.__module__, flush=True)
+''')
+assert error is None, error
+_interpreters.destroy(interp)
+"""
+    assert run_python(code, tmp_path) == "markupsafe._speedups"

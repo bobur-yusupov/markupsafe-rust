@@ -10,7 +10,8 @@ imported, so the provenance tests must pass for any other result to count.
 
 ## Running
 
-Build and install the Rust extension first. A C compiler (`CC`, default `cc`)
+Always rebuild first (`maturin develop --release`): the provenance tests prove
+that a Rust extension is loaded, not that it matches the current source. A C compiler (`CC`, default `cc`)
 and the Python headers are required. Missing ones fail the run.
 
     python -m pytest lina/tests -v
@@ -22,5 +23,15 @@ the location of the C source.
 
 - `_escape_inner` with a non-`str` argument raises `TypeError`. C raises
   `SystemError`.
-- The Rust extension does not load in subinterpreters. It raises `ImportError`,
-  so `markupsafe` uses the pure Python `_native` backend there.
+- The Rust extension does not load in isolated subinterpreters, such as those
+  of `concurrent.interpreters`. It raises `ImportError`, so `markupsafe` uses
+  the pure Python `_native` backend there. It does load in legacy
+  subinterpreters that share the main GIL, which PyO3 does not officially
+  support.
+- Escaping needs more temporary memory, because the result is built in Rust and
+  then copied into a Python string. Non-ASCII inputs also keep a UTF-8 copy
+  cached by CPython for as long as they live.
+- Wrong argument counts and keywords raise `TypeError` in both, with different
+  messages.
+- `_escape_inner.__text_signature__` is `(s, /)`, not `($self, object, /)`. The
+  module has an `__all__`, and its `__doc__` is `''`, not `None`.

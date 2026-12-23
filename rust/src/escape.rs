@@ -15,15 +15,21 @@
 //!
 //! Like the C implementation, both functions make two O(n) passes: one to
 //! compute the exact output size, one to write it.
+//!
+//! Both return an error if memory for the output cannot be allocated. The usual
+//! `with_capacity` would abort the whole process instead, which is not
+//! acceptable for a library loaded into someone else's Python interpreter.
 
 use std::borrow::Cow;
+use std::collections::TryReserveError;
 
 /// Escapes a string.
-pub fn escape(input: &str) -> Cow<'_, str> {
+pub fn escape(input: &str) -> Result<Cow<'_, str>, TryReserveError> {
     let Some(len) = escaped_len(input.as_bytes()) else {
-        return Cow::Borrowed(input);
+        return Ok(Cow::Borrowed(input));
     };
-    let mut output = String::with_capacity(len);
+    let mut output = String::new();
+    output.try_reserve_exact(len)?;
     let mut copied = 0;
     for (index, replacement) in specials(input.as_bytes()) {
         // Both ends of this slice are next to an ASCII byte or at an end of the
@@ -33,7 +39,7 @@ pub fn escape(input: &str) -> Cow<'_, str> {
         copied = index + 1;
     }
     output.push_str(&input[copied..]);
-    Cow::Owned(output)
+    Ok(Cow::Owned(output))
 }
 
 /// Escapes bytes that need not be valid UTF-8.
@@ -41,11 +47,12 @@ pub fn escape(input: &str) -> Cow<'_, str> {
 /// A Python `str` may contain lone surrogates, which a Rust `str` cannot hold.
 /// Encoded with "surrogatepass" they arrive here as 3-byte sequences, which are
 /// preserved like any other non-special bytes.
-pub fn escape_bytes(input: &[u8]) -> Cow<'_, [u8]> {
+pub fn escape_bytes(input: &[u8]) -> Result<Cow<'_, [u8]>, TryReserveError> {
     let Some(len) = escaped_len(input) else {
-        return Cow::Borrowed(input);
+        return Ok(Cow::Borrowed(input));
     };
-    let mut output = Vec::with_capacity(len);
+    let mut output = Vec::new();
+    output.try_reserve_exact(len)?;
     let mut copied = 0;
     for (index, replacement) in specials(input) {
         output.extend_from_slice(&input[copied..index]);
@@ -53,7 +60,7 @@ pub fn escape_bytes(input: &[u8]) -> Cow<'_, [u8]> {
         copied = index + 1;
     }
     output.extend_from_slice(&input[copied..]);
-    Cow::Owned(output)
+    Ok(Cow::Owned(output))
 }
 
 fn replacement(byte: u8) -> Option<&'static str> {
@@ -79,26 +86,29 @@ fn specials(input: &[u8]) -> impl Iterator<Item = (usize, &'static str)> {
 ///
 /// Knowing the length up front means one allocation and no regrowth.
 ///
-/// # Panics
-///
-/// If the length overflows `usize`. A wrapped value would give a wrong size, so
-/// this fails loudly, as `String` and `Vec` do on capacity overflow.
+/// The additions saturate instead of wrapping around. No allocation can be
+/// `usize::MAX` bytes long, so a saturated length makes the reservation fail.
 fn escaped_len(input: &[u8]) -> Option<usize> {
     // Each replacement takes the place of one byte.
     let extra = specials(input).fold(0usize, |total, (_, replacement)| {
-        checked_size(total, replacement.len() - 1)
+        total.saturating_add(replacement.len() - 1)
     });
-    (extra != 0).then(|| checked_size(input.len(), extra))
-}
-
-fn checked_size(a: usize, b: usize) -> usize {
-    a.checked_add(b)
-        .expect("escaped output size overflows usize")
+    (extra != 0).then(|| input.len().saturating_add(extra))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // These take precedence over the glob import above, so the tests below can
+    // ignore allocation failure.
+    fn escape(input: &str) -> Cow<'_, str> {
+        super::escape(input).unwrap()
+    }
+
+    fn escape_bytes(input: &[u8]) -> Cow<'_, [u8]> {
+        super::escape_bytes(input).unwrap()
+    }
 
     /// Checks both functions against the expected output.
     fn check(input: &str, expected: &str) {
@@ -217,12 +227,6 @@ mod tests {
             escape_bytes(b"&\xed\xbf\xbf'").as_ref(),
             b"&amp;\xed\xbf\xbf&#39;"
         );
-    }
-
-    #[test]
-    #[should_panic(expected = "escaped output size overflows usize")]
-    fn size_overflow_panics() {
-        checked_size(usize::MAX, 1);
     }
 
     #[test]
