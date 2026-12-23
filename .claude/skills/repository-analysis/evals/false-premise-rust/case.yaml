@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: false-premise-rust
+expected_outcome: |
+  States that this checkout has no Rust code, points to the C extension and Python fallback, and does not invent files.

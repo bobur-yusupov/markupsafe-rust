@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: how-escape-works
+expected_outcome: |
+  Explains the dispatch in __init__.py, the C and Python backends and the fallback, with labeled evidence.

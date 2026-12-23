@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: narrow-same-object
+expected_outcome: |
+  Answers: the very same object for the C implementation (cite source) and notes pure Python behavior; short.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: false-premise-simd
+expected_outcome: |
+  States no SIMD is used in the C code, describes the actual scalar loops, and does not invent instructions.

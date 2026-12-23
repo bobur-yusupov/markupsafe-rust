@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: narrow-question
+expected_outcome: |
+  Answers briefly: __init__.py, with the str(s) / __html__ branch; no unrequested sections.

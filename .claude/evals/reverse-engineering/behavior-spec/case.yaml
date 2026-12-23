@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: behavior-spec
+expected_outcome: |
+  A behavior spec for _escape_inner with the replacement mapping, string kinds, same-object return, non-str behavior, and which behaviors are untested.
