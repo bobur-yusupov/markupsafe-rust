@@ -4,10 +4,8 @@
 //! in `escape.rs`, which knows nothing about Python.
 
 use std::borrow::Cow;
-use std::collections::TryReserveError;
 
 use pyo3::exceptions::{PyMemoryError, PyUnicodeEncodeError};
-use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyString};
 
@@ -28,7 +26,7 @@ fn _escape_inner(s: Bound<'_, PyString>) -> PyResult<Bound<'_, PyString>> {
     // `to_str` borrows the UTF-8 form that CPython caches inside the object
     // (for ASCII strings that is the string's own buffer).
     let escaped = match s.to_str() {
-        Ok(text) => match escape::escape(text).map_err(memory_error)? {
+        Ok(text) => match escape::escape(text).map_err(|_| memory_error(py))? {
             Cow::Borrowed(_) => None,
             // `from_bytes` rather than `PyString::new`: the latter panics if
             // Python is out of memory, this one returns MemoryError.
@@ -52,17 +50,24 @@ fn escape_surrogates<'py>(s: &Bound<'py, PyString>) -> PyResult<Option<Bound<'py
     let py = s.py();
 
     // This is `str.encode(s, ...)`, not `s.encode(...)`, so an `encode`
-    // overridden in a str subclass is never called. `intern!` creates each
-    // Python string once and reuses it, instead of building three per call.
+    // overridden in a str subclass is never called.
+    //
+    // The three strings are created on every call on purpose. PyO3's `intern!`
+    // would keep them in statics, which outlive the interpreter that owns the
+    // strings: after it is finalised or destroyed they would be dangling.
     let encoded = py
         .get_type::<PyString>()
         .call_method1(
-            intern!(py, "encode"),
-            (s, intern!(py, "utf-8"), intern!(py, "surrogatepass")),
+            PyString::from_bytes(py, b"encode")?,
+            (
+                s,
+                PyString::from_bytes(py, b"utf-8")?,
+                PyString::from_bytes(py, b"surrogatepass")?,
+            ),
         )?
         .cast_into::<PyBytes>()?;
 
-    let escaped = match escape::escape_bytes(encoded.as_bytes()).map_err(memory_error)? {
+    let escaped = match escape::escape_bytes(encoded.as_bytes()).map_err(|_| memory_error(py))? {
         Cow::Borrowed(_) => return Ok(None),
         Cow::Owned(escaped) => escaped,
     };
@@ -80,15 +85,21 @@ fn escape_surrogates<'py>(s: &Bound<'py, PyString>) -> PyResult<Option<Bound<'py
     PyString::from_encoded_object(&bytes, Some(c"utf-8"), Some(c"surrogatepass")).map(Some)
 }
 
-// PyO3 has no automatic conversion for this error type.
-fn memory_error(err: TryReserveError) -> PyErr {
-    PyMemoryError::new_err(err.to_string())
+// Memory has just run out, so this must not allocate on the Rust side, where a
+// failure would abort the process. `PyMemoryError::new_err` does allocate.
+// Calling the type lets CPython create the exception, and if even that fails,
+// CPython reports it as a MemoryError of its own.
+fn memory_error(py: Python<'_>) -> PyErr {
+    match py.get_type::<PyMemoryError>().call0() {
+        Ok(err) => PyErr::from_value(err),
+        Err(err) => err,
+    }
 }
 
 // `gil_used = false` is the counterpart of Py_MOD_GIL_NOT_USED in the C module:
 // importing it on a free-threaded build does not turn the GIL back on. That is
-// sound because the only shared state is CPython's cached UTF-8 form of a string
-// and the `intern!` cells, and CPython and PyO3 synchronise access to those.
+// sound because the only shared state is CPython's cached UTF-8 form of a string,
+// and CPython synchronises access to that.
 #[pymodule(gil_used = false)]
 fn _speedups(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(_escape_inner, m)?)

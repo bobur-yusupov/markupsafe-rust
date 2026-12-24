@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import os
 import subprocess
 import sys
 import typing as t
@@ -94,9 +95,12 @@ def run_python(code: str, cwd: Path, *args: str) -> str:
     """Run ``code`` in a fresh interpreter, so that other test suites which
     rebind the backend or edit ``sys.modules`` cannot affect the result.
     """
+    # The code relies on assert statements.
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONOPTIMIZE"}
     proc = subprocess.run(
         [sys.executable, "-W", "error", "-c", code, *args],
         cwd=cwd,
+        env=env,
         capture_output=True,
         text=True,
         timeout=120,

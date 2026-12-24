@@ -13,7 +13,12 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from lina_support import load_extension
+
+# Keeps the assertions in this helper module active under "python -O", and
+# gives them detailed messages. It must come before the first import.
+pytest.register_assert_rewrite("lina_support")
+
+from lina_support import load_extension  # noqa: E402
 
 
 def _c_source() -> Path:

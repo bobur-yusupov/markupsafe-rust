@@ -3,7 +3,8 @@
 Compares the installed Rust `markupsafe._speedups` with the reference
 `src/markupsafe/_speedups.c`, which is compiled into a temporary directory
 during the test session. Covers backend provenance, fixed categories, 20,000
-seeded random cases, argument errors, the public API and module initialisation.
+seeded random cases, argument errors, the public API, module initialisation,
+leaks, allocation failure and interpreter lifetime.
 
 `markupsafe` silently falls back to pure Python when the extension cannot be
 imported, so the provenance tests must pass for any other result to count.
@@ -15,6 +16,9 @@ that a Rust extension is loaded, not that it matches the current source. A C com
 and the Python headers are required. Missing ones fail the run.
 
     python -m pytest lina/tests -v
+
+Some memory tests need Linux, CPython's `_testcapi` module or Python 3.14, and
+are skipped elsewhere. The suite takes about 30 seconds.
 
 Add `-s -k random` to print the random case counts. `LINA_C_SOURCE` overrides
 the location of the C source.

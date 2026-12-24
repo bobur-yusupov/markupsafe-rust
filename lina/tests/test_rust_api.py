@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections.abc as cabc
+import ctypes
 import sys
 import typing as t
 from pathlib import Path
@@ -291,3 +292,43 @@ assert error is None, error
 _interpreters.destroy(interp)
 """
     assert run_python(code, tmp_path) == "markupsafe._speedups"
+
+
+def test_docstring_matches_c(c_module: ModuleType, rust_module: ModuleType) -> None:
+    assert rust_module._escape_inner.__doc__ == c_module._escape_inner.__doc__
+
+
+def _module_slots(module: ModuleType) -> dict[int, int | None]:
+    """The slots in the module definition compiled into the extension."""
+    get_def = ctypes.pythonapi.PyModule_GetDef
+    get_def.argtypes = [ctypes.py_object]
+    get_def.restype = ctypes.c_void_p
+    # PyModuleDef: the object header and three words of m_base, then m_name,
+    # m_doc, m_size, m_methods and m_slots.
+    word = ctypes.sizeof(ctypes.c_void_p)
+    offset = object.__basicsize__ + 7 * word
+    address = ctypes.c_void_p.from_address(get_def(module) + offset).value
+    assert address is not None
+    slots: dict[int, int | None] = {}
+
+    while slot := ctypes.c_int.from_address(address).value:
+        slots[slot] = ctypes.c_void_p.from_address(address + word).value
+        address += 2 * word
+
+    return slots
+
+
+@pytest.mark.skipif(
+    not (3, 13) <= sys.version_info < (3, 15),
+    reason="Py_mod_gil needs Python 3.13, and 3.15 changes the slot layout",
+)
+def test_gil_declaration_matches_c(
+    c_module: ModuleType, rust_module: ModuleType
+) -> None:
+    """Importing either extension must not enable the GIL on a free-threaded
+    build. The declaration can be checked on any build.
+    """
+    py_mod_gil = 4
+    not_used = 1
+    assert _module_slots(c_module)[py_mod_gil] == not_used
+    assert _module_slots(rust_module)[py_mod_gil] == not_used
