@@ -221,10 +221,10 @@ per call instead of keeping them globally.
 --- a/rust/src/lib.rs
 +++ b/rust/src/lib.rs
 @@ -5,8 +5,6 @@
- 
+
  use std::borrow::Cow;
 -use std::collections::TryReserveError;
- 
+
  use pyo3::exceptions::{PyMemoryError, PyUnicodeEncodeError};
 -use pyo3::intern;
  use pyo3::prelude::*;
@@ -249,14 +249,14 @@ per call instead of keeping them globally.
 +            ),
          )?
          .cast_into::<PyBytes>()?;
- 
+
 -    let escaped = match escape::escape_bytes(encoded.as_bytes()).map_err(memory_error)? {
 +    let escaped = match escape::escape_bytes(encoded.as_bytes()).map_err(|_| memory_error(py))? {
          Cow::Borrowed(_) => return Ok(None),
          Cow::Owned(escaped) => escaped,
 @@ -81,7 +83,9 @@
  }
- 
+
 -// PyO3 has no automatic conversion for this error type.
 -fn memory_error(err: TryReserveError) -> PyErr {
 -    PyMemoryError::new_err(err.to_string())
