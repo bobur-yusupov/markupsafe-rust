@@ -9,6 +9,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from lina_support import EscapeInner
 from lina_support import model
 from lina_support import run_python
 
@@ -61,7 +62,7 @@ def test_no_leak(rust_module: ModuleType, char: str, special: str, cls: type) ->
 @pytest.mark.parametrize("unit", ("<", "\xe9<", "\ud800<"), ids=ascii)
 def test_out_of_memory_is_memory_error(unit: str, tmp_path: Path) -> None:
     """Running out of memory must raise, not abort the process or panic.
-    Sweeping the limit makes each of the allocations fail in turn.
+    Sweeping the limit covers failures at different points.
     """
     code = """
 import resource, sys
@@ -200,7 +201,7 @@ outcomes = []
 for n in range(2000):
     if outcomes[-10:] == [False] * 10:
         break
-    s = "".join([unit] * 4)  # fresh: no cached UTF-8 form
+    s = "".join([unit] * 4)
     expected = s.replace("<", "&lt;")
     before = sys.getrefcount(s)
     result = None
@@ -218,9 +219,10 @@ for n in range(2000):
     assert sys.getrefcount(s) == before, n
     outcomes.append(failed)
 
-# Every allocation that was made to fail must have been reported.
+# Every allocation that was made to fail must have been reported. Input that
+# needs no escaping is returned without allocating anything.
 count = sum(outcomes)
-assert count > 0 and len(outcomes) < 2000, (count, len(outcomes))
+assert (count > 0) is ("<" in unit) and len(outcomes) < 2000, (count, len(outcomes))
 assert outcomes == [True] * count + [False] * (len(outcomes) - count), outcomes
 print("ok")
 """
@@ -232,7 +234,7 @@ print("ok")
 @pytest.mark.parametrize("unit", ("a<", "\ud800<"), ids=ascii)
 def test_no_native_heap_leak(unit: str, tmp_path: Path) -> None:
     """tracemalloc cannot see Rust's allocator, so watch the process size.
-    A leak of the Rust buffer would add at least 50 MB.
+    A leaked copy of the text would add at least 20 MB.
     """
     code = """
 import resource, sys
@@ -251,7 +253,7 @@ start = size()
 for _ in range(100):
     f(s)
 growth = size() - start
-assert growth < 25_000_000, growth
+assert growth < 10_000_000, growth
 print("ok")
 """
     escaped = unit.encode("unicode_escape").decode("ascii")
@@ -269,21 +271,62 @@ def test_very_large(rust_module: ModuleType, char: str) -> None:
     assert sys.getrefcount(result) == sys.getrefcount(fresh)
 
 
-def test_surrogate_peak_memory(rust_module: ModuleType) -> None:
-    """Each step of the surrogate path must free the buffer before it. The
-    peak is about 17.5 MB, and 19.5 MB if the encoded input is kept.
-    """
-    s = "\ud800<" * 500_000
+def _measure(func: EscapeInner, s: str) -> tuple[int, int]:
+    """The peak of traced memory during a call, and how much the input grew."""
+    before = str.__sizeof__(s)
     tracemalloc.start()
 
     try:
         start = tracemalloc.get_traced_memory()[0]
-        rust_module._escape_inner(s)
+        func(s)
         peak = tracemalloc.get_traced_memory()[1] - start
     finally:
         tracemalloc.stop()
 
-    assert peak < 18_500_000
+    return peak, str.__sizeof__(s) - before
+
+
+@pytest.mark.parametrize("special", ("", "<"))
+@pytest.mark.parametrize("char", KINDS.values(), ids=KINDS)
+def test_memory_matches_c(
+    c_module: ModuleType, rust_module: ModuleType, char: str, special: str
+) -> None:
+    """Python's allocator is only asked for the result, and no UTF-8 copy stays in
+    the input. Buffers allocated by Rust are not visible here, see the next test.
+    """
+    unit = char * 9 + special
+    c_peak, c_growth = _measure(c_module._escape_inner, unit * 100_000)
+    peak, growth = _measure(rust_module._escape_inner, unit * 100_000)
+    assert abs(peak - c_peak) < 1_000
+    assert growth == c_growth == 0
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="needs /proc")
+@pytest.mark.parametrize("char", KINDS.values(), ids=KINDS)
+def test_peak_process_memory(char: str, tmp_path: Path) -> None:
+    """The process grows by the size of the result. A second copy of the text, in
+    whichever allocator, would double that.
+    """
+    code = """
+import re, sys
+from markupsafe._speedups import _escape_inner as f
+
+def status(key):
+    with open("/proc/self/status") as fh:
+        return int(re.search(rf"^{key}:\\s+(\\d+) kB", fh.read(), re.M)[1]) * 1024
+
+s = (chr(int(sys.argv[1])) * 9 + "<") * 1_000_000
+f("<")
+with open("/proc/self/clear_refs", "w") as fh:
+    fh.write("5")  # reset the peak
+before = status("VmRSS")
+result = f(s)
+growth = status("VmHWM") - before
+size = sys.getsizeof(result)
+assert abs(growth - size) < 1_000_000, (growth, size)
+print("ok")
+"""
+    assert run_python(code, tmp_path, str(ord(char))) == "ok"
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="needs RLIMIT_AS and /proc")

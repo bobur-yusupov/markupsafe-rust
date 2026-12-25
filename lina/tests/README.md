@@ -25,6 +25,9 @@ the location of the C source.
 
 ## Known differences from the C backend
 
+- The Rust extension needs CPython's internal string storage, so it does not
+  compile on PyPy and GraalPy. Nothing skips the extension there yet, so
+  installing from source fails.
 - `_escape_inner` with a non-`str` argument raises `TypeError`. C raises
   `SystemError`.
 - The Rust extension does not load in isolated subinterpreters, such as those
@@ -32,9 +35,6 @@ the location of the C source.
   the pure Python `_native` backend there. It does load in legacy
   subinterpreters that share the main GIL, which PyO3 does not officially
   support.
-- Escaping needs more temporary memory, because the result is built in Rust and
-  then copied into a Python string. Non-ASCII inputs also keep a UTF-8 copy
-  cached by CPython for as long as they live.
 - Wrong argument counts and keywords raise `TypeError` in both, with different
   messages.
 - `_escape_inner.__text_signature__` is `(s, /)`, not `($self, object, /)`. The

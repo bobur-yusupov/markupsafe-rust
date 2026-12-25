@@ -1,6 +1,6 @@
 # Phase 7 design: work on Python's own text storage
 
-Status: **proposal, no code changed.** Evidence: `PHASE6_BENCHMARK_REPORT.md`.
+Status: **approved before implementation.** Evidence: `PHASE6_BENCHMARK_REPORT.md`.
 
 ## Goal
 
@@ -59,7 +59,8 @@ Expected side effects, all in the direction of C:
 Not solved: the PyO3 import hang (M2), the packaging findings.
 
 New limit: `data()` does not exist for PyPy, GraalPy or the stable ABI, so the extension would no longer
-compile there. The pure Python version remains available.
+compile there. *Corrected after the review:* the pure Python version is not used automatically. Nothing skips
+the extension, so installing from source fails on PyPy and GraalPy until the packaging is fixed.
 
 ## Validation
 

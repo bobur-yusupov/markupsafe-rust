@@ -184,6 +184,27 @@ def test_public_api_matches_across_backends(
         assert results["native"][index] == results["c"][index], ascii(value)
 
 
+def test_codecs_are_not_used(tmp_path: Path) -> None:
+    """Codecs and their error handlers can be replaced at run time. That must
+    not change the result.
+    """
+    code = """
+import codecs
+from markupsafe._speedups import _escape_inner as f
+
+def handler(error):
+    return ("?", error.end)
+
+for name in ("strict", "surrogatepass", "surrogateescape"):
+    codecs.register_error(name, handler)
+
+assert f("\\ud800<") == "\\ud800&lt;"
+assert f("\\xe9\\udfff") == "\\xe9\\udfff"
+print("ok")
+"""
+    assert run_python(code, tmp_path) == "ok"
+
+
 def test_names_match_c(c_module: ModuleType, rust_module: ModuleType) -> None:
     assert rust_module.__name__ == c_module.__name__
     c_func, rust_func = c_module._escape_inner, rust_module._escape_inner
