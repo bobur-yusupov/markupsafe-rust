@@ -1,0 +1,6 @@
+file,blocks,blocks_over_1.15x,valid_records_over_1.15x_python,valid_records_over_1.15x_c,valid_records_over_1.15x_rust,valid_records_over_1.15x_c_aa,valid_records_over_1.15x_c_o3,max_ratio_change_when_scaled
+latency,623,167,47,60,48,9,12,0.0475159
+throughput,406,117,37,36,40,2,5,0.0417549
+latency-expansion,78,14,6,3,4,0,0,0.0384459
+throughput-expansion,42,11,2,6,5,0,0,0.0311769
+throughput-content,199,64,23,18,30,0,0,0.0606406

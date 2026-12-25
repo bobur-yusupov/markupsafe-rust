@@ -1,0 +1,10 @@
+function,scenario,dataset,category,size_bytes,density,variant,backend,n,default_median_ns,default_minflt,fixed_median_ns,fixed_minflt,default_over_fixed,ci_low,ci_high
+inner,warm,ascii-100000b-d10,ascii,100000,10,0,python,8,296543,0,297995,0,0.980651,0.942726,1.0201
+inner,warm,ascii-100000b-d10,ascii,100000,10,0,c,8,532308,0,533665,0,0.975366,0.922648,1.0311
+inner,warm,ascii-100000b-d10,ascii,100000,10,0,rust,8,410356,0,408264,0,0.995083,0.924723,1.0708
+inner,warm,ascii-1000000b-d10,ascii,1000000,10,0,python,6,3.65747e+06,803,2.97015e+06,0,1.22805,1.18685,1.27068
+inner,warm,ascii-1000000b-d10,ascii,1000000,10,0,c,6,5.33063e+06,0,5.37273e+06,0,0.961416,0.913501,1.01184
+inner,warm,ascii-1000000b-d10,ascii,1000000,10,0,rust,6,4.67167e+06,632,4.06664e+06,0,1.20893,1.12358,1.30078
+inner,warm,ascii-10000000b-d10,ascii,10000000,10,0,python,8,3.91332e+07,8318,3.03657e+07,0,1.25599,1.11963,1.40896
+inner,warm,ascii-10000000b-d10,ascii,10000000,10,0,c,8,5.28673e+07,0,5.282e+07,0,1.00737,0.98211,1.03328
+inner,warm,ascii-10000000b-d10,ascii,10000000,10,0,rust,8,4.8803e+07,6608,4.11582e+07,0,1.19539,1.13988,1.2536

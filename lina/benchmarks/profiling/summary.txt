@@ -1,0 +1,272 @@
+Written by run.py.
+All data: /home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/results/profiling.json
+Times in ns per call. Power: {'ac_online': 1, 'governor': 'powersave', 'energy_preference': 'balance_performance'}. Unavailable: cycles; instructions; cache misses; branch misses; any other hardware counter (perf_event_paranoid=4, not changed); names of internal functions of python3.14 and libc (both are stripped)
+
+== steps_ns: c
+backend                dataset  n       call  overhead_noop  count_pass  call_cold  call_repass  alloc_free_str  write_pass_derived  for_scale_memcpy_of_output
+      c      ascii-1000000b-d0  5  1879654.5            3.9   1879650.6  1896328.5    1906697.5
+      c     ascii-1000000b-d10  5  5346733.0            3.9   2750457.3  5339433.5    5368674.5            20.9           2623230.3                     47212.3
+      c       ascii-100000b-d0  5   177204.8            3.9    177200.9   181007.0     176544.2
+      c      ascii-100000b-d10  5   533099.0            3.9    272636.2   534827.0     532876.2            20.2            260262.7                      2281.0
+      c          ascii-100b-d0  5       71.3            4.0        67.3       71.1         70.9
+      c         ascii-100b-d10  5      172.3            3.9                  172.3        172.0             6.1                                             2.5
+      c         cjk-100000b-d0  5    15347.9            4.0     15344.0    15211.5      15209.0
+      c        cjk-100000b-d10  5   114447.2            3.9     30715.5   115597.5     115195.2            21.6             83780.3                      1970.0
+      c   cyrillic-1000000b-d0  5   802286.2            3.9    802282.4   799371.5     796526.5
+      c  cyrillic-1000000b-d10  5  2542410.0            3.9   1343056.7  2557824.5    2547372.5            23.7           1211726.0                     41624.3
+      c    cyrillic-100000b-d0  5    71715.1            4.0     71711.0    72817.5      72675.0
+      c   cyrillic-100000b-d10  5   250844.8            3.9    118322.2   250970.7     251126.8            22.0            131497.9                      2005.6
+      c       cyrillic-100b-d0  5       30.4            3.9        26.5       30.4         30.3
+      c      cyrillic-100b-d10  5       94.0            3.9                   92.9         92.6             7.9                                             2.1
+      c       emoji-100000b-d0  5    11421.8            4.0     11417.8    11422.8      11417.5
+      c      emoji-100000b-d10  5    79080.2            4.1     22036.1    78392.5      78024.0            22.8             57294.7                      1827.2
+      c      latin1-100000b-d0  5   130952.9            4.3    130948.6   121435.5     119581.8
+      c     latin1-100000b-d10  5   360548.5            3.9    192050.1   360316.5     359877.2            22.9            171534.8                      2232.9
+      c       mixed-100000b-d0  5    19025.4            3.9     19021.5    19012.2      19008.8
+      c      mixed-100000b-d10  5   144998.1            3.9     45037.7   144952.5     144561.8            23.2            100419.1                      1970.4
+      c   surrogate-100000b-d0  5   119036.3            4.0    119032.2   122497.7     122035.8
+      c  surrogate-100000b-d10  5   383152.9            3.9    189982.3   384305.8     385922.2            22.3            192305.3                      2177.8
+
+== steps_ns: rust
+backend                dataset  n       call  overhead_noop  get_utf8  count_pass  sum_of_steps  sum_to_call_ratio  conversion_share  call_cold  call_repass  sum_to_call_range  rust_alloc_free  write_pass_derived  create_str  of_which_alloc_str  for_scale_memcpy_of_output  encode_cold  conversion_share_cold  of_which_failed_to_str
+   rust      ascii-1000000b-d0  5   742715.5            3.9       6.2    656677.8      656687.8             0.8858               0.0   734873.5     733275.5          0.88-0.89
+   rust     ascii-1000000b-d10  5  4073340.0            3.9       6.2   1789184.5     4137905.5             1.0156            0.0201  4067953.5    4076415.5          1.01-1.04             15.6           2266052.3     81860.5                19.8                     47186.8
+   rust       ascii-100000b-d0  5    72010.0            4.1       6.2     63723.2       63733.5             0.8863            0.0001    71527.5      71576.5          0.87-0.89
+   rust      ascii-100000b-d10  5   412504.8            3.9       6.2    181248.7      414590.3             1.0099            0.0147   408463.8     408868.0          0.99-1.02             15.2            228488.3      6027.5                19.2                      2280.7
+   rust          ascii-100b-d0  5       43.5            3.9       6.2        29.2          39.5              0.908            0.1446       42.4         42.3          0.90-0.92
+   rust         ascii-100b-d10  5      168.7            3.9       6.2        40.6         159.1               0.95            0.1201      164.2        163.5          0.92-0.96              6.6                87.1        14.1                 6.1                         2.5
+   rust         cjk-100000b-d0  5    23054.0            4.1       6.0     23035.9       23045.9             1.0086            0.0003    53213.8      22827.8          1.00-1.01                                                                                                       29948.5                 0.5622
+   rust        cjk-100000b-d10  5   230466.9            3.9       5.9     55712.3      222268.3             0.9643            0.3772   287322.2     230489.8          0.96-0.98             14.9             79781.4     86316.4                26.3                      1829.8      50320.2                 0.4787
+   rust   cyrillic-1000000b-d0  5   228453.4            3.9       6.0    228406.9      228416.8              1.001               0.0  1113940.0     229052.0          1.00-1.00                                                                                                      892041.5                 0.8008
+   rust  cyrillic-1000000b-d10  5  4084289.0            3.9       5.9    718372.5     3976620.8             0.9815            0.5353  5513201.5    4080850.5          0.96-0.98             21.8           1087397.6   2173485.0                26.8                     41232.5    1410002.0                 0.6515
+   rust    cyrillic-100000b-d0  5    22844.0            4.1       6.0     22954.0       22964.0             1.0048            0.0003   104062.2      22828.2          0.99-1.01                                                                                                       78547.0                  0.758
+   rust   cyrillic-100000b-d10  5   409981.4            4.0       5.9     71056.8      399013.0             0.9736            0.5366   551403.5     407932.5          0.97-0.98             21.5            107795.0    219415.8                26.7                      2016.8     140763.8                 0.6549
+   rust       cyrillic-100b-d0  5       50.6            4.1       6.0        33.8          43.9             0.8596            0.1186       81.9         50.5          0.85-0.87                                                                                                          38.5                 0.5493
+   rust      cyrillic-100b-d10  5      219.5            3.9       5.9        34.3         207.8             0.9467            0.4928      269.2        219.2          0.93-0.97              6.7                55.2       101.9                 7.8                         2.1         42.4                 0.5659
+   rust       emoji-100000b-d0  5    23046.5            4.0       6.0     23120.6       23130.8             1.0044            0.0003    53031.8      22824.8          1.00-1.01                                                                                                       30123.5                 0.5684
+   rust      emoji-100000b-d10  5   198659.1            4.1       6.0     48993.0      193734.0              0.977            0.3875   243744.0     197625.5          0.96-1.04             15.7             67929.2     77767.8                22.1                      1970.8      37777.5                 0.4744
+   rust      latin1-100000b-d0  5    22831.9            4.0       6.0     22828.8       22838.7             0.9998            0.0003   190663.8      22828.5          0.99-1.00                                                                                                      166828.0                 0.8751
+   rust     latin1-100000b-d10  5   443046.0            4.0       5.9     89854.9      423779.9             0.9565            0.4308   619185.8     449468.0          0.95-0.96             20.6            142812.8    191081.6                26.5                      2226.2     160092.2                  0.569
+   rust       mixed-100000b-d0  5    23160.2            4.0       6.0     23325.2       23335.6             0.9998            0.0003   245730.3      22830.5          0.99-1.02                                                                                                      221765.8                  0.902
+   rust      mixed-100000b-d10  5   459668.0            3.9       5.9     59542.6      447815.8             0.9757            0.6486   718047.5     459066.8          0.97-0.98             15.2             89363.5    298772.6                22.3                      1953.4     240888.8                 0.7486
+   rust   surrogate-100000b-d0  5   120228.5            3.9   98420.1     22820.0      121351.9             1.0096            0.8178   122937.8     123132.0          1.00-1.01                                                                                                                                                        235.5
+   rust  surrogate-100000b-d10  5  1398407.5            4.1   97532.2     93168.6     1381550.3             0.9803            0.8167  1357015.2    1352643.2          0.97-0.99             22.4            135355.1   1055467.3                21.5                      2206.6                                                       232.5
+
+== order_ns: c
+backend                   dataset  n  call_periodic  call_shuffled  shuffled_to_periodic_ratio  extra_ns_per_1000_code_points  count_pass_periodic  count_pass_shuffled  extra_ns_per_special
+      c          ascii-100000b-d0  5        68398.8       216913.1                      3.1713                         1485.1
+      c         ascii-100000b-d10  5       148073.9       559131.2                       3.776                         4110.6              68929.5             261783.9                  34.3
+      c  ascii_letters-100000b-d0  5        46231.4        46118.8                      0.9976                           -1.1
+      c       cyrillic-100000b-d0  5        27128.7        93389.1                      3.4424                         1227.0
+      c      cyrillic-100000b-d10  5        68143.0       272828.1                      4.0038                         3616.3              28801.7             135278.8                  31.4
+
+== order_ns: rust
+backend                   dataset  n  call_periodic  count_pass_periodic  call_shuffled  count_pass_shuffled  shuffled_to_periodic_ratio  extra_ns_per_1000_code_points  extra_ns_per_special
+   rust          ascii-100000b-d0  5        27850.8              26233.3        82775.9              72335.3                      2.9721                          549.3
+   rust         ascii-100000b-d10  5       134649.4              33391.0       480887.4             207014.9                      3.5714                         3462.4                  28.9
+   rust  ascii_letters-100000b-d0  5        23128.2              23179.7        23117.0              23106.6                      0.9995                           -0.1
+   rust       cyrillic-100000b-d0  5        22509.9              22363.8        22506.3              22250.3                      0.9998                           -0.1
+   rust      cyrillic-100000b-d10  5       162285.6              26053.7       453339.6              78249.3                      2.7935                         5142.3                  44.7
+
+== order_ns: python
+backend                   dataset  n  call_periodic  call_shuffled  shuffled_to_periodic_ratio  extra_ns_per_1000_code_points  extra_ns_per_special
+ python          ascii-100000b-d0  5        90503.2        90605.6                      1.0011                            1.0
+ python         ascii-100000b-d10  5       203788.1       335047.4                      1.6441                         1312.6                  10.9
+ python  ascii_letters-100000b-d0  5        90733.7        90828.6                       1.001                            0.9
+ python       cyrillic-100000b-d0  5        61801.2        61788.2                      0.9998                           -0.2
+ python      cyrillic-100000b-d10  5       196257.0       336292.5                      1.7135                         2474.1                  21.5
+
+== faults_ns: c
+backend                dataset  n_default  call_default  minflt_default  n_fixed  call_fixed  minflt_fixed  extra_share_of_default
+      c    ascii-10000000b-d10          3    52829017.0             0.0        3  53015487.0           0.0                 -0.0035
+      c     ascii-1000000b-d10          3     5367502.0             0.0        3   5365092.0           0.0                  0.0004
+      c      ascii-100000b-d10          3      525671.0             0.0        3    540701.2           0.0                 -0.0286
+      c  cyrillic-1000000b-d10          3     2566544.0             0.0        3   2562726.0           0.0                  0.0015
+
+== faults_ns: rust
+backend                dataset  n_default  call_default  minflt_default  n_fixed  call_fixed  minflt_fixed  extra_share_of_default
+   rust    ascii-10000000b-d10          3    48959451.0          6608.0        3  41287133.0           0.0                  0.1567
+   rust     ascii-1000000b-d10          3     4708261.0           632.0        3   4052602.0           0.0                  0.1393
+   rust      ascii-100000b-d10          3      482550.1             0.0        3    447206.9           0.0                  0.0732
+   rust  cyrillic-1000000b-d10          3     4102088.0             0.0        3   4317369.0           0.0                 -0.0525
+
+== faults_ns: python
+backend                dataset  n_default  call_default  minflt_default  n_fixed  call_fixed  minflt_fixed  extra_share_of_default
+ python    ascii-10000000b-d10          3    39181959.0          8317.0        3  30351974.0           0.0                  0.2254
+ python     ascii-1000000b-d10          3     3695293.0           803.0        3   2967767.0           0.0                  0.1969
+ python      ascii-100000b-d10          3      335844.6            52.0        3    303435.5           0.0                  0.0965
+ python  cyrillic-1000000b-d10          3     4120334.0           914.0        3   3289064.0           0.0                  0.2017
+
+== sampling control passed: True
+true_share_a  sampled_share_a  samples  in_control_functions  mean_interval_us
+      0.6537           0.6585     7450                0.9745             201.3
+       0.103           0.0971     7454                0.9977             201.2
+      0.8506           0.8499     7449                0.9983             201.4
+
+== samples: c ascii-1000000b-d10, n=14973
+                                   module                               function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  count pass  0.5134
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  write pass  0.4081
+                                libc.so.6  memcpy/memmove (variant for this CPU)              0.0648
+_speedups.cpython-314-x86_64-linux-gnu.so                            (PLT stubs)              0.0138
+
+== samples: c ascii-100000b-d0, n=14102
+                                   module        function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so  escape_unicode  count pass  0.9999
+
+== samples: c ascii-100000b-d10, n=15223
+                                   module                               function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  count pass  0.5138
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  write pass  0.4087
+                                libc.so.6  memcpy/memmove (variant for this CPU)              0.0639
+_speedups.cpython-314-x86_64-linux-gnu.so                            (PLT stubs)              0.0133
+
+== samples: c cyrillic-100000b-d10, n=15266
+                                   module                               function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  count pass   0.514
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  write pass  0.3824
+                                libc.so.6  memcpy/memmove (variant for this CPU)              0.0848
+_speedups.cpython-314-x86_64-linux-gnu.so                            (PLT stubs)              0.0181
+
+== samples: c emoji-100000b-d10, n=15460
+                                   module                               function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  write pass  0.5171
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  count pass   0.349
+                                libc.so.6  memcpy/memmove (variant for this CPU)              0.1237
+_speedups.cpython-314-x86_64-linux-gnu.so                            (PLT stubs)              0.0087
+
+== samples: c surrogate-100000b-d10, n=14276
+                                   module                               function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  count pass  0.5209
+_speedups.cpython-314-x86_64-linux-gnu.so                         escape_unicode  write pass  0.3766
+                                libc.so.6  memcpy/memmove (variant for this CPU)              0.0826
+_speedups.cpython-314-x86_64-linux-gnu.so                            (PLT stubs)              0.0194
+
+== samples: python ascii-1000000b-d10, n=13843
+    module                               function  region   share
+python3.14      (no symbol, function at 0x5e4ca0)           0.363
+ libc.so.6  memcpy/memmove (variant for this CPU)          0.2908
+ libc.so.6          memchr (variant for this CPU)          0.2146
+python3.14      (no symbol, function at 0x60e5c0)          0.0798
+python3.14                            (PLT stubs)          0.0284
+ libc.so.6                                    brk          0.0214
+
+== samples: python ascii-100000b-d0, n=15101
+    module                           function  region   share
+python3.14  (no symbol, function at 0x5e4ca0)          0.9982
+
+== samples: python ascii-100000b-d10, n=15213
+    module                               function  region   share
+python3.14      (no symbol, function at 0x5e4ca0)          0.3817
+ libc.so.6  memcpy/memmove (variant for this CPU)          0.2359
+ libc.so.6          memchr (variant for this CPU)          0.2324
+python3.14      (no symbol, function at 0x60e5c0)          0.0895
+python3.14                            (PLT stubs)          0.0328
+ libc.so.6                                    brk          0.0199
+ libc.so.6       (no symbol, function at 0xb2500)          0.0051
+
+== samples: python cyrillic-100000b-d10, n=15261
+    module                               function  region   share
+python3.14      (no symbol, function at 0x6ee1a0)          0.3584
+ libc.so.6  memcpy/memmove (variant for this CPU)          0.1888
+python3.14      (no symbol, function at 0x6ef590)          0.1716
+ libc.so.6          memchr (variant for this CPU)          0.1463
+python3.14      (no symbol, function at 0x5e4ca0)          0.0385
+ libc.so.6                                    brk          0.0358
+python3.14      (no symbol, function at 0x60e5c0)          0.0281
+python3.14                            (PLT stubs)           0.015
+ libc.so.6       (no symbol, function at 0xb2500)          0.0069
+python3.14      (no symbol, function at 0x477ee6)          0.0062
+
+== samples: python emoji-100000b-d10, n=15144
+    module                               function  region   share
+python3.14      (no symbol, function at 0x77fe80)          0.5864
+ libc.so.6      (no symbol, function at 0x19f540)          0.1442
+ libc.so.6  memcpy/memmove (variant for this CPU)          0.1277
+python3.14      (no symbol, function at 0x5e4ca0)          0.0485
+python3.14      (no symbol, function at 0x60e5c0)          0.0384
+python3.14      (no symbol, function at 0x77f930)           0.032
+python3.14                            (PLT stubs)          0.0177
+
+== samples: python surrogate-100000b-d10, n=14942
+    module                               function  region   share
+python3.14      (no symbol, function at 0x6ee1a0)          0.4308
+ libc.so.6  memcpy/memmove (variant for this CPU)          0.2547
+ libc.so.6          memchr (variant for this CPU)          0.1426
+python3.14      (no symbol, function at 0x5e4ca0)           0.043
+python3.14      (no symbol, function at 0x6ef590)          0.0415
+ libc.so.6                                    brk           0.031
+python3.14      (no symbol, function at 0x60e5c0)          0.0295
+python3.14                            (PLT stubs)          0.0159
+ libc.so.6       (no symbol, function at 0xb2500)          0.0071
+
+== samples: rust ascii-1000000b-d10, n=14484
+                                   module                                              function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  write pass  0.4539
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass  0.3771
+                                libc.so.6                 memcpy/memmove (variant for this CPU)              0.1465
+                                libc.so.6                                                   brk              0.0125
+                               python3.14                     (no symbol, function at 0x5171d0)              0.0088
+
+== samples: rust ascii-100000b-d0, n=15081
+                                   module                                              function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass  0.9995
+
+== samples: rust ascii-100000b-d10, n=14969
+                                   module                                              function      region   share
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  write pass   0.498
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass  0.4216
+                                libc.so.6                 memcpy/memmove (variant for this CPU)               0.069
+                               python3.14                     (no symbol, function at 0x5171d0)              0.0107
+
+== samples: rust cyrillic-100000b-d10, n=15029
+                                   module                                              function      region   share
+                               python3.14                     (no symbol, function at 0x5eef40)              0.5203
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  write pass  0.2369
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass   0.201
+                                libc.so.6                 memcpy/memmove (variant for this CPU)              0.0323
+                               python3.14                     (no symbol, function at 0x5171d0)              0.0088
+
+== samples: rust emoji-100000b-d10, n=15355
+                                   module                                              function      region   share
+                               python3.14                     (no symbol, function at 0x6781c0)              0.3704
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  write pass   0.308
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass  0.2692
+                                libc.so.6                 memcpy/memmove (variant for this CPU)              0.0345
+                               python3.14                     (no symbol, function at 0x5171d0)              0.0164
+
+== samples: rust surrogate-100000b-d10, n=14792
+                                   module                                              function      region   share
+                               python3.14                     (no symbol, function at 0x5eef40)              0.1315
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  write pass  0.0844
+_speedups.cpython-314-x86_64-linux-gnu.so  _escape_inner (PyO3 wrapper with everything inlined)  count pass  0.0752
+                               python3.14                     (no symbol, function at 0x6b3950)              0.0706
+                               python3.14                     (no symbol, function at 0x5171d0)              0.0546
+                               python3.14                     (no symbol, function at 0x517d30)              0.0514
+                               python3.14                                      PyType_IsSubtype              0.0466
+                               python3.14                     (no symbol, function at 0x521160)              0.0457
+                               python3.14                                         PyUnicode_New               0.045
+                               python3.14                     (no symbol, function at 0x533590)              0.0304
+                               python3.14                     (no symbol, function at 0x520bb0)              0.0288
+                               python3.14                     (no symbol, function at 0x52c7f0)              0.0278
+                               python3.14                     (no symbol, function at 0x533de0)              0.0272
+                               python3.14                     (no symbol, function at 0x73bed0)               0.023
+                               python3.14                     (no symbol, function at 0x73b560)              0.0229
+                               python3.14                     (no symbol, function at 0x6dba80)              0.0217
+                                libc.so.6                 memcpy/memmove (variant for this CPU)              0.0212
+                               python3.14                     (no symbol, function at 0x6deab0)              0.0171
+                               python3.14                     (no symbol, function at 0x73c1b0)              0.0155
+                               python3.14                                       PyLong_FromLong              0.0141
+                               python3.14                     (no symbol, function at 0x591660)              0.0126
+                               python3.14                                           _Py_Dealloc              0.0118
+                               python3.14                                 PyUnicode_FromOrdinal              0.0085
+                               python3.14                                      PyArg_ParseTuple              0.0076
+                               python3.14                             _PyUnicodeWriter_WriteStr              0.0073
+                               python3.14                     (no symbol, function at 0x5a59f0)              0.0069
+                               python3.14                                           (PLT stubs)              0.0068
+                               python3.14                     (no symbol, function at 0x73c040)              0.0064
+                               python3.14                     (no symbol, function at 0x521060)              0.0063
+                               python3.14                                       _PyNumber_Index              0.0056
+                               python3.14                     (no symbol, function at 0x576970)              0.0052
+                               python3.14                        PyUnicodeDecodeError_SetReason              0.0051
+                               python3.14                                   PyObject_CallOneArg              0.0051
