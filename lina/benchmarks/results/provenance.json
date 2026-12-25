@@ -1,0 +1,79 @@
+{
+  "repository_head": "cc2a044dcee2856b1a46349352fa4c8a046c2ebc",
+  "upstream_commit": "4e111271b1494995708a9e878a10829b5e10c7ba",
+  "tools": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "maturin": "maturin 1.17.0",
+    "python": "3.14.4",
+    "kernel": "7.0.0-56-generic"
+  },
+  "environments": {
+    "python": {
+      "package": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/python/lib/python3.14/site-packages/markupsafe/__init__.py",
+      "extension": null,
+      "sha256": null,
+      "pyo3_marker": false,
+      "function_module": "markupsafe._native",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "wheel": "markupsafe-3.1.0.dev0-py3-none-any.whl",
+      "python_files": {
+        "markupsafe/__init__.py": "310afadaabdd94a53d5b57c84cbd56b1ebe1877454be8ba986237d142e533df0",
+        "markupsafe/_native.py": "8522ecf099b3e5aa9acae7a780927791d4f93f0369056a4aae6412762a67742f",
+        "markupsafe/_speedups.c": "b77b42ea8555efe6e6294aaf08ee69552932f86f000885e958c689c2436d2638"
+      }
+    },
+    "c": {
+      "package": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/c/lib/python3.14/site-packages/markupsafe/__init__.py",
+      "extension": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/c/lib/python3.14/site-packages/markupsafe/_speedups.cpython-314-x86_64-linux-gnu.so",
+      "sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+      "pyo3_marker": false,
+      "function_module": "markupsafe._speedups",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "compile_command": [
+        "x86_64-linux-gnu-gcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O2 -Wall -fPIC -I/home/yusupov/.cache/uv/builds-v0/.tmpn6aevN/include -I/usr/include/python3.14 -c src/markupsafe/_speedups.c -o build/temp.linux-x86_64-cpython-314/src/markupsafe/_speedups.o"
+      ],
+      "wheel": "markupsafe-3.1.0.dev0-cp314-cp314-linux_x86_64.whl",
+      "python_files": {
+        "markupsafe/__init__.py": "310afadaabdd94a53d5b57c84cbd56b1ebe1877454be8ba986237d142e533df0",
+        "markupsafe/_native.py": "8522ecf099b3e5aa9acae7a780927791d4f93f0369056a4aae6412762a67742f",
+        "markupsafe/_speedups.c": "b77b42ea8555efe6e6294aaf08ee69552932f86f000885e958c689c2436d2638"
+      }
+    },
+    "c_o3": {
+      "package": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/c_o3/lib/python3.14/site-packages/markupsafe/__init__.py",
+      "extension": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/c_o3/lib/python3.14/site-packages/markupsafe/_speedups.cpython-314-x86_64-linux-gnu.so",
+      "sha256": "92a7b38c50d6bd9a2cd7d4bc049e7a0aab13f5a077230fc9baf9e9b5bd4a3548",
+      "pyo3_marker": false,
+      "function_module": "markupsafe._speedups",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "compile_command": [
+        "x86_64-linux-gnu-gcc -fno-strict-overflow -Wsign-compare -DNDEBUG -g -O3 -Wall -fPIC -I/home/yusupov/.cache/uv/builds-v0/.tmpknN49Q/include -I/usr/include/python3.14 -c src/markupsafe/_speedups.c -o build/temp.linux-x86_64-cpython-314/src/markupsafe/_speedups.o"
+      ],
+      "wheel": "markupsafe-3.1.0.dev0-cp314-cp314-linux_x86_64.whl",
+      "python_files": {
+        "markupsafe/__init__.py": "310afadaabdd94a53d5b57c84cbd56b1ebe1877454be8ba986237d142e533df0",
+        "markupsafe/_native.py": "8522ecf099b3e5aa9acae7a780927791d4f93f0369056a4aae6412762a67742f",
+        "markupsafe/_speedups.c": "b77b42ea8555efe6e6294aaf08ee69552932f86f000885e958c689c2436d2638"
+      }
+    },
+    "rust": {
+      "package": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/rust/lib/python3.14/site-packages/markupsafe/__init__.py",
+      "extension": "/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/env/rust/lib/python3.14/site-packages/markupsafe/_speedups.cpython-314-x86_64-linux-gnu.so",
+      "sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+      "pyo3_marker": true,
+      "function_module": "markupsafe._speedups",
+      "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+      "compile_command": [
+        "rustc --crate-name _speedups --edition=2024 src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type cdylib --emit=dep-info,link -C opt-level=3 -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values(\"extension-module\"))' -C metadata=865d1b910dc2acbd --out-dir /home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/target/release/build/markupsafe-rust/31c1030f784ff0d6/out -C strip=debuginfo -L dependency=/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/target/release/build/libc/1bd9739d19fa8bbf/out -L dependency=/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/target/release/build/once_cell/7f3be20b23d2bf3b/out -L dependency=/home/yusupov/projects/lina/markupsafe-rust/lina/benchmarks/.work/target/release/build/pyo3-ffi/3f680e4ef195cbe5/out -L dependen"
+      ],
+      "wheel": "markupsafe-3.1.0.dev0-cp314-cp314-manylinux_2_34_x86_64.whl",
+      "python_files": {
+        "markupsafe/__init__.py": "310afadaabdd94a53d5b57c84cbd56b1ebe1877454be8ba986237d142e533df0",
+        "markupsafe/_native.py": "8522ecf099b3e5aa9acae7a780927791d4f93f0369056a4aae6412762a67742f",
+        "markupsafe/_speedups.c": "b77b42ea8555efe6e6294aaf08ee69552932f86f000885e958c689c2436d2638"
+      }
+    }
+  }
+}

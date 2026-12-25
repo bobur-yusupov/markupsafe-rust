@@ -1,0 +1,16 @@
+# Times the single steps of the Rust backend. Not part of the product.
+# PyO3 and the release profile are the same as in rust/Cargo.toml, and
+# Cargo.lock was derived from rust/Cargo.lock.
+[package]
+name = "steps"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = "0.30.1"
+
+[workspace]
