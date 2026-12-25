@@ -157,8 +157,9 @@ outside the tests.
 
 ## 7. Open points
 
-- **PyPy and GraalPy (release blocker):** the extension no longer compiles there, and nothing falls back to pure Python
-  when installing from source. The design first claimed otherwise.
+- **PyPy and GraalPy:** the extension cannot work there. *Fixed after this report:* it is now built as a stub that
+  refuses to load, so MarkupSafe uses pure Python. GraalPy was not tried. For this, the binding code moved from `lib.rs`
+  to `binding.rs`. Building from source still needs Rust and has no fallback without it.
 - **Other Python versions:** only 3.14 was tested. Before 3.14, PyO3 reads the string layout itself, so 3.11 to 3.13
   must be tested before a release.
 - **`Cargo.toml` should state `rust-version = "1.93"`**, which the code now needs.

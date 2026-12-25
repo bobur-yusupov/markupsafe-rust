@@ -25,9 +25,9 @@ the location of the C source.
 
 ## Known differences from the C backend
 
-- The Rust extension needs CPython's internal string storage, so it does not
-  compile on PyPy and GraalPy. Nothing skips the extension there yet, so
-  installing from source fails.
+- The Rust extension needs CPython's internal string storage. On PyPy and
+  GraalPy it is built as a stub that raises `ImportError`, so `markupsafe` uses
+  the pure Python `_native` backend there. GraalPy was not tried.
 - `_escape_inner` with a non-`str` argument raises `TypeError`. C raises
   `SystemError`.
 - The Rust extension does not load in isolated subinterpreters, such as those

@@ -125,7 +125,7 @@ v2 borrows the characters directly from the Python string, as `u8`, `u16` or `u3
 the result with `PyUnicode_New` and fills it. One generic function serves all three widths. No codec and no second buffer
 are involved, and surrogates need no special path.
 
-The price is `unsafe` code. It is confined to `lib.rs`, and each use states why it is sound. The escaping itself, in
+The price is `unsafe` code. It is confined to one file, `binding.rs`, and each use states why it is sound. The escaping itself, in
 `escape.rs`, has no `unsafe`. The full code is in the appendix.
 
 ### Validation of v2
@@ -255,7 +255,7 @@ Other limits:
 - The first explanations for slow surrogates and for the speed of pure Python were wrong. The review corrected both.
 - The first benchmark analysis did not notice that the lead over C depended on spaces. The review found it, and an extra
   measurement confirmed it.
-- The design of v2 claimed that PyPy would fall back to pure Python. It does not: the installation fails.
+- The design of v2 claimed that PyPy would fall back to pure Python. It did not: the installation failed. This was fixed afterwards.
 - The raw data of one invalid benchmark run was lost, as described above.
 
 ## 10. Open points
@@ -263,7 +263,7 @@ Other limits:
 | Point | Why it matters | Blocks a release |
 |---|---|---|
 | No fallback to pure Python when the build fails | The C version falls back. The Rust version fails to install. | yes |
-| PyPy and GraalPy | v2 does not compile there, because it needs CPython's string storage | yes |
+| PyPy and GraalPy | v2 needs CPython's string storage. It is built there as a stub that refuses to load, so pure Python is used. GraalPy was not tried. | no |
 | Python 3.11 to 3.13 not tested | Before 3.14, PyO3 decodes the string layout itself | yes |
 | Release builds for other platforms | macOS, Windows, 32-bit, musl and others were never built or tested | yes |
 | Free-threaded Python | declared as supported, but never run | should be tested |
@@ -391,10 +391,12 @@ fn specials<T: Unit>(input: &[T]) -> impl Iterator<Item = (usize, &'static [u8])
 }
 ```
 
-### `rust/src/lib.rs`
+### `rust/src/binding.rs`
+
+`lib.rs` only selects this file on CPython, and a stub that raises `ImportError` on PyPy and GraalPy.
 
 ```rust
-//! Python bindings for the `markupsafe._speedups` extension module.
+//! The `markupsafe._speedups` extension module for CPython.
 //!
 //! This file reads and creates Python strings and contains all `unsafe` code.
 //! The escaping itself lives in `escape.rs`, which knows nothing about Python.
@@ -412,7 +414,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyString;
 use pyo3::types::string::PyStringData;
 
-mod escape;
+use crate::escape;
 
 // These are `//` comments on purpose: PyO3 turns `///` into the Python
 // `__doc__`, and the C function has none.

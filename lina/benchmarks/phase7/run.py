@@ -95,7 +95,10 @@ def setup() -> None:
                 assert sha(package / file) == sha(old / file), file
             info["source_sha256"] = {
                 name: sha(source / "rust" / name)
-                for name in ("src/lib.rs", "src/escape.rs", "Cargo.toml", "Cargo.lock")
+                for name in (
+                    *("src/lib.rs", "src/binding.rs", "src/escape.rs"),
+                    *("build.rs", "Cargo.toml", "Cargo.lock"),
+                )
             }
             info["wheel"] = wheel.name
         else:
