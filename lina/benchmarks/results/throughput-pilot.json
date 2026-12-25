@@ -1,0 +1,2119 @@
+{
+ "schema": 1,
+ "campaign": {
+  "script": "throughput",
+  "matrices": [
+   "pilot"
+  ],
+  "cells_filter": null,
+  "rounds": 2,
+  "rounds_per_matrix": {
+   "pilot": 2
+  },
+  "git_head": "cc2a044dcee2856b1a46349352fa4c8a046c2ebc",
+  "provenance_sha256": "db28d42d58aa93a3e61ead3539236e409426b676caecda66b764d085caf82e95",
+  "datasets_sha256": "49d0891236db2ebfdd8c48df58624981a4d31894052737f62ef06a5a300437dd",
+  "harness_sha256": "e5204cf861c3735125ef6a02229baa1706cb15c6911fc936ba134b8fb41c6460",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "kernel": "7.0.0-56-generic",
+  "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+  "affinity": 2,
+  "started": "2026-12-24T02:05:19+01:00",
+  "power": {
+   "ac_online": 1,
+   "battery_status": "Charging",
+   "battery_percent": 81,
+   "no_turbo": 0,
+   "governor": "powersave",
+   "energy_preference": "balance_performance"
+  },
+  "reference_calibration_s": 0.0004860910003117169,
+  "pyperf": "2.11.0",
+  "finished": "2026-12-24T02:05:37+01:00",
+  "stopped": null
+ },
+ "summary": {
+  "blocks": 8,
+  "rejected_blocks": 0,
+  "rejections_by_backend": {},
+  "cells_below_min_valid_rounds": [
+   "inner/pool/cyrillic-1000000b-d0 c malloc=default",
+   "inner/pool/cyrillic-1000000b-d0 python malloc=default",
+   "inner/pool/cyrillic-1000000b-d0 rust malloc=default",
+   "inner/pool/cyrillic-1000000b-d10 c malloc=default",
+   "inner/pool/cyrillic-1000000b-d10 python malloc=default",
+   "inner/pool/cyrillic-1000000b-d10 rust malloc=default",
+   "inner/warm/ascii-10000000b-d0 c malloc=default",
+   "inner/warm/ascii-10000000b-d0 python malloc=default",
+   "inner/warm/ascii-10000000b-d0 rust malloc=default",
+   "inner/warm/ascii-10000000b-d10 c malloc=default",
+   "inner/warm/ascii-10000000b-d10 python malloc=default",
+   "inner/warm/ascii-10000000b-d10 rust malloc=default"
+  ],
+  "campaign_invalid": false
+ },
+ "datasets": {
+  "ascii-10000000b-d0": {
+   "id": "ascii-10000000b-d0",
+   "category": "ascii",
+   "size": 10000000,
+   "density": 0,
+   "variant": 0,
+   "kind": 1,
+   "input_code_points": 10000000,
+   "input_bytes": 10000000,
+   "input_storage_bytes": 10000000,
+   "output_code_points": 10000000,
+   "output_bytes": 10000000,
+   "specials": 0,
+   "actual_density": 0.0,
+   "surrogates": 0,
+   "sha256": "e0a3af8753f45e6d187f0108120ce90fc02fbbdaf997a5d2068396abc64cba14"
+  },
+  "ascii-10000000b-d10": {
+   "id": "ascii-10000000b-d10",
+   "category": "ascii",
+   "size": 10000000,
+   "density": 10,
+   "variant": 0,
+   "kind": 1,
+   "input_code_points": 10000000,
+   "input_bytes": 10000000,
+   "input_storage_bytes": 10000000,
+   "output_code_points": 13600000,
+   "output_bytes": 13600000,
+   "specials": 1000000,
+   "actual_density": 10.0,
+   "surrogates": 0,
+   "sha256": "a77f4e61a4693a05c7e86fdc22d8e3574bb76ec3c130470773932b8ce95fe929"
+  },
+  "cyrillic-1000000b-d0": {
+   "id": "cyrillic-1000000b-d0",
+   "category": "cyrillic",
+   "size": 1000000,
+   "density": 0,
+   "variant": 0,
+   "kind": 2,
+   "input_code_points": 540541,
+   "input_bytes": 1000000,
+   "input_storage_bytes": 1081082,
+   "output_code_points": 540541,
+   "output_bytes": 1000000,
+   "specials": 0,
+   "actual_density": 0.0,
+   "surrogates": 0,
+   "sha256": "057d71dbac4f13aa33cd26e9ae56e69faca1f801e0af2f77c5c2bf65ff13b61a"
+  },
+  "cyrillic-1000000b-d10": {
+   "id": "cyrillic-1000000b-d10",
+   "category": "cyrillic",
+   "size": 1000000,
+   "density": 10,
+   "variant": 0,
+   "kind": 2,
+   "input_code_points": 566572,
+   "input_bytes": 1000000,
+   "input_storage_bytes": 1133144,
+   "output_code_points": 770537,
+   "output_bytes": 1203965,
+   "specials": 56657,
+   "actual_density": 9.999964699985174,
+   "surrogates": 0,
+   "sha256": "e40bf49de4b613ec001fd168b0455a121878fc0e32569a82c6aa6b12e6e770d5"
+  }
+ },
+ "records": [
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 0,
+   "position_in_block": 0,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 4,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0006414657500499743
+   ],
+   "values_s": {
+    "cold": [
+     0.0006564643749698007,
+     0.0006320971247077978,
+     0.0006365225001445651,
+     0.0006335321249935078,
+     0.000630539375151784
+    ],
+    "repass": [
+     0.0006615540000893816,
+     0.0006285861247761204,
+     0.0006357589998060575,
+     0.0006285282502176415,
+     0.0006416589999389544
+    ],
+    "free": [
+     5.3176750043348875e-05,
+     3.4492749591663596e-05,
+     3.5555749946070137e-05,
+     3.18137499561999e-05,
+     3.9624250121050864e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.00048714900003687944,
+    0.0004851539997616783
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80218,
+     80218
+    ],
+    "cur_freq_khz": 4362639,
+    "temp_c": 61.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 3,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4258,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 0,
+   "position_in_block": 1,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 2,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0013482292497428716
+   ],
+   "values_s": {
+    "cold": [
+     0.0012905262501590187,
+     0.0012949657502758782,
+     0.001290116999825841,
+     0.0013426025002445385,
+     0.0012889635004285083
+    ],
+    "repass": [
+     0.00023719925002296804,
+     0.00025334400015708525,
+     0.00022957674991630483,
+     0.00023465349977414007,
+     0.00022807799996371614
+    ],
+    "free": [
+     3.12064998979622e-05,
+     3.313249999337131e-05,
+     3.1679749554314185e-05,
+     4.007500001534936e-05,
+     3.4688750019995496e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    245.0,
+    245.0,
+    245.0,
+    245.0,
+    245.0
+   ],
+   "calibration_s": [
+    0.0004898789993603714,
+    0.0004852700003539212
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80218,
+     80218
+    ],
+    "cur_freq_khz": 4319263,
+    "temp_c": 61.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 2,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.3702,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 0,
+   "position_in_block": 2,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 4,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0008552002500437084
+   ],
+   "values_s": {
+    "cold": [
+     0.00087927462504922,
+     0.0008666300000186311,
+     0.0008787336248587962,
+     0.0008825398749650049,
+     0.0008950917499532807
+    ],
+    "repass": [
+     0.0008947521250775026,
+     0.0008616591248937766,
+     0.0008773491251758969,
+     0.0008787248752923915,
+     0.000902253499816652
+    ],
+    "free": [
+     4.420124992066121e-05,
+     4.78212496091146e-05,
+     4.210675001559139e-05,
+     5.0750499895002577e-05,
+     4.736224968837632e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0004971690013917396,
+    0.0005630569994536927
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80218,
+     80221
+    ],
+    "cur_freq_khz": 3800000,
+    "temp_c": 72.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4602,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 0,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.011189883000042755
+   ],
+   "values_s": {
+    "warm": [
+     0.011207498000658234,
+     0.011173457000040798,
+     0.011233205999815254,
+     0.011197334000826231,
+     0.011372774999472313
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.000534902001163573,
+    0.000580583999180817
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80238,
+     80267
+    ],
+    "cur_freq_khz": 4000000,
+    "temp_c": 72.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 3,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4728,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 1,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.008165008999640122
+   ],
+   "values_s": {
+    "warm": [
+     0.007855026000470389,
+     0.007704023999394849,
+     0.007701766999161919,
+     0.007720428000538959,
+     0.007618002000526758
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0004859279997617705,
+    0.00048494499969820026
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80267,
+     80267
+    ],
+    "cur_freq_khz": 4399955,
+    "temp_c": 72.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.405,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 2,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.019581112001105794
+   ],
+   "values_s": {
+    "warm": [
+     0.019479033999232342,
+     0.019496921999234473,
+     0.01932624199980637,
+     0.01932523499999661,
+     0.019674019000376575
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.00048549399980402086,
+    0.0004933769996569026
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80267,
+     80267
+    ],
+    "cur_freq_khz": 4399955,
+    "temp_c": 77.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.5018,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 2,
+   "position_in_block": 0,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.04453484999976354
+   ],
+   "values_s": {
+    "warm": [
+     0.04028876499978651,
+     0.040000611001232755,
+     0.03946622300099989,
+     0.03941024699997797,
+     0.0398551789985504
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    8318.0,
+    8318.0,
+    8318.0,
+    8318.0,
+    8318.0
+   ],
+   "calibration_s": [
+    0.00048540700117882807,
+    0.0004913100001431303
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80267,
+     80267
+    ],
+    "cur_freq_khz": 4400044,
+    "temp_c": 77.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 7,
+    "loadavg": 1.306640625,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.6844,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 2,
+   "position_in_block": 1,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.05078690399932384
+   ],
+   "values_s": {
+    "warm": [
+     0.0499528519994783,
+     0.05062529700080631,
+     0.04939636299968697,
+     0.049512608000441105,
+     0.0491255729994009
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    6608.0,
+    6608.0,
+    6608.0,
+    6608.0,
+    6608.0
+   ],
+   "calibration_s": [
+    0.0004859830005443655,
+    0.0004957119999744464
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80267,
+     80267
+    ],
+    "cur_freq_khz": 4399955,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 7,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.7464,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 2,
+   "position_in_block": 2,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.06057160999989719
+   ],
+   "values_s": {
+    "warm": [
+     0.06146702300065954,
+     0.06373832800090895,
+     0.05386870599977556,
+     0.05438195500028087,
+     0.05914881299941044
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.00048496099952899385,
+    0.0005812859999423381
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80267,
+     80300
+    ],
+    "cur_freq_khz": 3600036,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 5,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105332,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.8318,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 3,
+   "position_in_block": 0,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.002767772499282728
+   ],
+   "values_s": {
+    "cold": [
+     0.002783070000077714,
+     0.002700484999877517,
+     0.0027058744999521878,
+     0.002726221500779502,
+     0.0027845940003317082
+    ],
+    "repass": [
+     0.0025866270007099956,
+     0.002647504999913508,
+     0.0025818639996941783,
+     0.0025619745001677074,
+     0.0025821380004344974
+    ],
+    "free": [
+     6.352850050461711e-05,
+     8.007599990378367e-05,
+     6.448749991250224e-05,
+     5.756600057793548e-05,
+     7.779350016789977e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    188.5,
+    188.5,
+    188.5,
+    188.5,
+    188.5
+   ],
+   "calibration_s": [
+    0.0004858800002693897,
+    0.0004848520002269652
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80309,
+     80309
+    ],
+    "cur_freq_khz": 4335569,
+    "temp_c": 79.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105328,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.419,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 3,
+   "position_in_block": 1,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.004154415500124742
+   ],
+   "values_s": {
+    "cold": [
+     0.004069999999956053,
+     0.004037030499603134,
+     0.0041038005001610145,
+     0.004492867000408296,
+     0.004178590000265103
+    ],
+    "repass": [
+     0.004111566499886976,
+     0.004179771000053734,
+     0.004259071500200662,
+     0.004362869500255329,
+     0.004045292500450159
+    ],
+    "free": [
+     5.15335004820372e-05,
+     5.944299937254982e-05,
+     6.496049991255859e-05,
+     7.66220000514295e-05,
+     7.767250008328119e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    931.0,
+    931.0,
+    931.0,
+    931.0,
+    931.0
+   ],
+   "calibration_s": [
+    0.0005347389997041319,
+    0.0004860259996348759
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80309,
+     80309
+    ],
+    "cur_freq_khz": 4400044,
+    "temp_c": 79.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 2,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105328,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4548,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 3,
+   "position_in_block": 2,
+   "round": 0,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.00606326449997141
+   ],
+   "values_s": {
+    "cold": [
+     0.00596211999982188,
+     0.006010791499647894,
+     0.00590419899981498,
+     0.005932205999670259,
+     0.0060637895003310405
+    ],
+    "repass": [
+     0.0041325144993606955,
+     0.004125479500544316,
+     0.0042011104997072835,
+     0.0042037205002998235,
+     0.00417576600011671
+    ],
+    "free": [
+     0.00014027749966771808,
+     0.00013641050009027822,
+     0.00013095599933876656,
+     0.00011133849966427078,
+     0.00014959650070522912
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    517.5,
+    517.5,
+    517.5,
+    517.5,
+    517.5
+   ],
+   "calibration_s": [
+    0.0004928629987261957,
+    0.0004849420001846738
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80309,
+     80309
+    ],
+    "cur_freq_khz": 4400000,
+    "temp_c": 79.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 5,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105328,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4902,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 0,
+   "position_in_block": 0,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.006082536499889102
+   ],
+   "values_s": {
+    "cold": [
+     0.005974196999886772,
+     0.005888256499929412,
+     0.005948949499725131,
+     0.005911786499382288,
+     0.005919907999668794
+    ],
+    "repass": [
+     0.004103599499103439,
+     0.004195012000309362,
+     0.004067298999871127,
+     0.004113149499971769,
+     0.004209659000480315
+    ],
+    "free": [
+     0.00015576100031466922,
+     0.00014825949983787723,
+     0.0001411635003023548,
+     0.00013432250034384197,
+     0.0001536109994049184
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    517.5,
+    517.5,
+    517.5,
+    517.5,
+    517.5
+   ],
+   "calibration_s": [
+    0.0004864839993388159,
+    0.0004847729996981798
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80309,
+     80309
+    ],
+    "cur_freq_khz": 4399955,
+    "temp_c": 81.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105328,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4908,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 0,
+   "position_in_block": 1,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.004969801500010362
+   ],
+   "values_s": {
+    "cold": [
+     0.005042334500103607,
+     0.004992956500245782,
+     0.004952524000145786,
+     0.0050115039994125254,
+     0.0050746949991662404
+    ],
+    "repass": [
+     0.0049107519998869975,
+     0.005045485499977076,
+     0.00490291400001297,
+     0.004915146500025003,
+     0.005070885500572331
+    ],
+    "free": [
+     7.520300005126046e-05,
+     8.042199988267384e-05,
+     0.0001110359999074717,
+     7.64639999033534e-05,
+     7.830599952285411e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    931.0,
+    931.0,
+    931.0,
+    931.0,
+    931.0
+   ],
+   "calibration_s": [
+    0.0005391539998527151,
+    0.00048586699995212257
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80339,
+     80362
+    ],
+    "cur_freq_khz": 4343209,
+    "temp_c": 55.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 7,
+    "loadavg": 1.28173828125,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.5031,
+   "cooling_s": 0.992,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d10",
+   "position": 0,
+   "position_in_block": 2,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0028487580002547475
+   ],
+   "values_s": {
+    "cold": [
+     0.0027546925002752687,
+     0.0027774584996222984,
+     0.002769726000224182,
+     0.002685286999621894,
+     0.002687936999791418
+    ],
+    "repass": [
+     0.0026054025001940317,
+     0.002585458500107052,
+     0.0025625029993534554,
+     0.0026262789997417713,
+     0.002555174999542942
+    ],
+    "free": [
+     8.984899977804162e-05,
+     6.720400051563047e-05,
+     5.897000028198818e-05,
+     7.510900013585342e-05,
+     6.264250077947509e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    188.5,
+    188.5,
+    188.5,
+    188.5,
+    188.5
+   ],
+   "calibration_s": [
+    0.0005338419996405719,
+    0.0004852879992540693
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 4112266,
+    "temp_c": 55.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 2,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.407,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 0,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.009115046999795595
+   ],
+   "values_s": {
+    "warm": [
+     0.009454831000766717,
+     0.00917237199973897,
+     0.009469867998632253,
+     0.009291862999816658,
+     0.009487367000474478
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0004850210007134592,
+    0.0004856689993175678
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 4335444,
+    "temp_c": 73.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 3,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.424,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 1,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.007745258999420912
+   ],
+   "values_s": {
+    "warm": [
+     0.00739799400071206,
+     0.0076696450014424045,
+     0.0075666220000130124,
+     0.007602317000419134,
+     0.007637783999598469
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0005331920001481194,
+    0.0004856550003751181
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 4284504,
+    "temp_c": 73.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 2,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4126,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d0",
+   "position": 1,
+   "position_in_block": 2,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.01940480600023875
+   ],
+   "values_s": {
+    "warm": [
+     0.020055207000041264,
+     0.019497249000778538,
+     0.01995929800068552,
+     0.019265896000433713,
+     0.019587830000091344
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0005343390002963133,
+    0.00048595799853501376
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 4347709,
+    "temp_c": 73.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.5098,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 2,
+   "position_in_block": 0,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 8,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0006310579375394809
+   ],
+   "values_s": {
+    "cold": [
+     0.0006279512499531847,
+     0.0006282590624095974,
+     0.0006265350626790678,
+     0.0006554316248639225,
+     0.0006633293126014905
+    ],
+    "repass": [
+     0.0006264275000376074,
+     0.0006223921250239073,
+     0.0006237204374883731,
+     0.0006691137499501565,
+     0.0006628822500260867
+    ],
+    "free": [
+     3.6128312785876915e-05,
+     3.495093756100687e-05,
+     3.5128124977745756e-05,
+     4.829224997138226e-05,
+     4.632499997114792e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.00048547799997322727,
+    0.0004851579997193767
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 4314657,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 5,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.5471,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 2,
+   "position_in_block": 1,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 2,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0013205592504164088
+   ],
+   "values_s": {
+    "cold": [
+     0.0014522900000883965,
+     0.0012849499994445068,
+     0.0013539339993258181,
+     0.001283248499930778,
+     0.0013037784997322888
+    ],
+    "repass": [
+     0.0002311490006832173,
+     0.0002287590000378259,
+     0.0002281950000906363,
+     0.00022850525010653655,
+     0.00023479249966840143
+    ],
+    "free": [
+     3.1758499517309247e-05,
+     3.178550014126813e-05,
+     3.737799988812185e-05,
+     3.0435999633482425e-05,
+     3.588299978218856e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    245.0,
+    245.0,
+    245.0,
+    245.0,
+    245.0
+   ],
+   "calibration_s": [
+    0.00048541500109422486,
+    0.0005352820007828996
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80362,
+     80362
+    ],
+    "cur_freq_khz": 3999959,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 3,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.3712,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "pool",
+   "dataset": "cyrillic-1000000b-d0",
+   "position": 2,
+   "position_in_block": 2,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 4,
+   "pool_count": 2,
+   "warmup_s": [
+    0.0008706368746516091
+   ],
+   "values_s": {
+    "cold": [
+     0.0009045971250998264,
+     0.0009671941247688665,
+     0.0009878117500647932,
+     0.0009817018747071415,
+     0.000980030500159046
+    ],
+    "repass": [
+     0.0009112468749208347,
+     0.0009738271248806996,
+     0.0009814233749239065,
+     0.000983753500122475,
+     0.0009840308750881377
+    ],
+    "free": [
+     4.345024990470847e-05,
+     5.272925000099349e-05,
+     4.837524988943187e-05,
+     5.5417124940504436e-05,
+     5.2712999831783236e-05
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.000541082999916398,
+    0.0006035879996488802
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80379,
+     80406
+    ],
+    "cur_freq_khz": 3500035,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 4,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.4947,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "c",
+   "extension_sha256": "c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 3,
+   "position_in_block": 0,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.056947656001284486
+   ],
+   "values_s": {
+    "warm": [
+     0.053384393999294844,
+     0.05317389400079264,
+     0.05293010300010792,
+     0.05307710700071766,
+     0.05394359799902304
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "calibration_s": [
+    0.0004905460009467788,
+    0.0004858009997406043
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80415,
+     80415
+    ],
+    "cur_freq_khz": 4400000,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 7,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.7967,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "rust",
+   "extension_sha256": "d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043",
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 3,
+   "position_in_block": 1,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.04934542299997702
+   ],
+   "values_s": {
+    "warm": [
+     0.04885240699877613,
+     0.04901510199852055,
+     0.049668157000269275,
+     0.049369565000233706,
+     0.04936970100061444
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    6608.0,
+    6608.0,
+    6608.0,
+    6608.0,
+    6608.0
+   ],
+   "calibration_s": [
+    0.0004851300000154879,
+    0.0004889690007985337
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80415,
+     80415
+    ],
+    "cur_freq_khz": 4400043,
+    "temp_c": 78.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 6,
+    "loadavg": 1.2587890625,
+    "swap_used_kb": 2105236,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.7479,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  },
+  {
+   "backend": "python",
+   "extension_sha256": null,
+   "matrix": "pilot",
+   "matrices": [
+    "pilot"
+   ],
+   "function": "inner",
+   "scenario": "warm",
+   "dataset": "ascii-10000000b-d10",
+   "position": 3,
+   "position_in_block": 2,
+   "round": 1,
+   "malloc": "default",
+   "attempt": 0,
+   "loops": 1,
+   "pool_count": null,
+   "warmup_s": [
+    0.039349882001260994
+   ],
+   "values_s": {
+    "warm": [
+     0.03897245100051805,
+     0.039514367999800015,
+     0.039449855001294054,
+     0.0391641050009639,
+     0.04002857400155335
+    ]
+   },
+   "noop_s": null,
+   "minflt_per_call": [
+    8318.0,
+    8318.0,
+    8318.0,
+    8318.0,
+    8318.0
+   ],
+   "calibration_s": [
+    0.0005368170004658168,
+    0.0004863680005655624
+   ],
+   "env": {
+    "ac_online": 1,
+    "battery_status": "Charging",
+    "battery_percent": 81,
+    "no_turbo": 0,
+    "governor": "powersave",
+    "energy_preference": "balance_performance",
+    "core_throttle_count": [
+     12669,
+     12669
+    ],
+    "package_throttle_count": [
+     80415,
+     80415
+    ],
+    "cur_freq_khz": 4028502,
+    "temp_c": 82.0,
+    "sibling_busy": 0.0,
+    "nivcsw": 5,
+    "loadavg": 1.23779296875,
+    "swap_used_kb": 2105132,
+    "power_end": {
+     "ac_online": 1,
+     "battery_status": "Charging",
+     "battery_percent": 81,
+     "no_turbo": 0,
+     "governor": "powersave",
+     "energy_preference": "balance_performance"
+    }
+   },
+   "wall_s": 0.6726,
+   "cooling_s": 0.001,
+   "valid": true,
+   "reasons": []
+  }
+ ]
+}

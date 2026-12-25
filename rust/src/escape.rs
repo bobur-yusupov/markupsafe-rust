@@ -4,143 +4,138 @@
 //! including NUL, is copied unchanged, and existing entities are not detected
 //! (`&amp;` becomes `&amp;amp;`).
 //!
-//! The input is scanned byte by byte. This is safe for UTF-8 (and for Python's
-//! "surrogatepass" bytes) because all five characters are ASCII, and an ASCII
-//! byte never appears inside a multibyte sequence.
+//! Text is a slice with one element per character: `u8`, `u16` or `u32`, the
+//! three widths in which CPython stores strings. Elements need not be valid
+//! Unicode characters, so lone surrogates are copied like anything else.
 //!
-//! The results are [`Cow`] ("clone on write"), which is either a borrow of the
-//! input or a newly allocated value. `Cow::Borrowed` is returned if and only if
-//! nothing needed escaping. Callers can rely on that to reuse the original
-//! object, and the common "nothing to do" case allocates nothing.
-//!
-//! Like the C implementation, both functions make two O(n) passes: one to
-//! compute the exact output size, one to write it.
-//!
-//! Both return an error if memory for the output cannot be allocated. The usual
-//! `with_capacity` would abort the whole process instead, which is not
-//! acceptable for a library loaded into someone else's Python interpreter.
+//! Escaping takes two O(n) passes, like the C implementation. [`extra_len`]
+//! computes how much longer the output is, the caller allocates it, and
+//! [`escape_into`] fills it. Nothing in this file allocates.
 
-use std::borrow::Cow;
-use std::collections::TryReserveError;
+use std::mem::MaybeUninit;
 
-/// Escapes a string.
-pub fn escape(input: &str) -> Result<Cow<'_, str>, TryReserveError> {
-    let Some(len) = escaped_len(input.as_bytes()) else {
-        return Ok(Cow::Borrowed(input));
-    };
-    let mut output = String::new();
-    output.try_reserve_exact(len)?;
-    let mut copied = 0;
-    for (index, replacement) in specials(input.as_bytes()) {
-        // Both ends of this slice are next to an ASCII byte or at an end of the
-        // string, so they are always `char` boundaries.
-        output.push_str(&input[copied..index]);
-        output.push_str(replacement);
-        copied = index + 1;
-    }
-    output.push_str(&input[copied..]);
-    Ok(Cow::Owned(output))
+/// One stored character.
+pub trait Unit: Copy + From<u8> + Into<u32> {}
+
+impl Unit for u8 {}
+impl Unit for u16 {}
+impl Unit for u32 {}
+
+/// How many characters longer than the input the escaped output is.
+///
+/// This is zero if and only if nothing needs escaping.
+///
+/// The additions saturate instead of wrapping around. No allocation can be that
+/// large, so the caller's attempt to make one fails.
+pub fn extra_len<T: Unit>(input: &[T]) -> usize {
+    // Each replacement takes the place of one character.
+    specials(input).fold(0usize, |total, (_, replacement)| {
+        total.saturating_add(replacement.len() - 1)
+    })
 }
 
-/// Escapes bytes that need not be valid UTF-8.
+/// Writes the escaped input to the start of `output`.
 ///
-/// A Python `str` may contain lone surrogates, which a Rust `str` cannot hold.
-/// Encoded with "surrogatepass" they arrive here as 3-byte sequences, which are
-/// preserved like any other non-special bytes.
-pub fn escape_bytes(input: &[u8]) -> Result<Cow<'_, [u8]>, TryReserveError> {
-    let Some(len) = escaped_len(input) else {
-        return Ok(Cow::Borrowed(input));
-    };
-    let mut output = Vec::new();
-    output.try_reserve_exact(len)?;
+/// Returns the number of characters written. They are the first ones of
+/// `output`, without gaps, so all of `output` is initialised if and only if the
+/// result is `output.len()`.
+///
+/// # Panics
+///
+/// If `output` is shorter than `input.len() + extra_len(input)`.
+pub fn escape_into<T: Unit>(input: &[T], output: &mut [MaybeUninit<T>]) -> usize {
+    let mut written = 0;
     let mut copied = 0;
     for (index, replacement) in specials(input) {
-        output.extend_from_slice(&input[copied..index]);
-        output.extend_from_slice(replacement.as_bytes());
+        written += copy(&input[copied..index], &mut output[written..]);
+        let target = &mut output[written..][..replacement.len()];
+        for (slot, &byte) in target.iter_mut().zip(replacement) {
+            slot.write(T::from(byte));
+        }
+        written += replacement.len();
         copied = index + 1;
     }
-    output.extend_from_slice(&input[copied..]);
-    Ok(Cow::Owned(output))
+    written + copy(&input[copied..], &mut output[written..])
 }
 
-fn replacement(byte: u8) -> Option<&'static str> {
-    match byte {
-        b'&' => Some("&amp;"),
-        b'<' => Some("&lt;"),
-        b'>' => Some("&gt;"),
-        b'"' => Some("&#34;"),
-        b'\'' => Some("&#39;"),
+/// Copies all of `from` to the start of `to` and returns its length.
+fn copy<T: Copy>(from: &[T], to: &mut [MaybeUninit<T>]) -> usize {
+    to[..from.len()].write_copy_of_slice(from);
+    from.len()
+}
+
+fn replacement<T: Unit>(unit: T) -> Option<&'static [u8]> {
+    const AMP: u32 = b'&' as u32;
+    const LT: u32 = b'<' as u32;
+    const GT: u32 = b'>' as u32;
+    const DOUBLE_QUOTE: u32 = b'"' as u32;
+    const SINGLE_QUOTE: u32 = b'\'' as u32;
+
+    match unit.into() {
+        AMP => Some(b"&amp;"),
+        LT => Some(b"&lt;"),
+        GT => Some(b"&gt;"),
+        DOUBLE_QUOTE => Some(b"&#34;"),
+        SINGLE_QUOTE => Some(b"&#39;"),
         _ => None,
     }
 }
 
-/// The position and replacement of every byte that needs escaping.
-fn specials(input: &[u8]) -> impl Iterator<Item = (usize, &'static str)> {
+/// The position and replacement of every character that needs escaping.
+fn specials<T: Unit>(input: &[T]) -> impl Iterator<Item = (usize, &'static [u8])> {
     input
         .iter()
         .enumerate()
-        .filter_map(|(index, &byte)| Some((index, replacement(byte)?)))
-}
-
-/// The exact length of the escaped output, or `None` if nothing needs escaping.
-///
-/// Knowing the length up front means one allocation and no regrowth.
-///
-/// The additions saturate instead of wrapping around. No allocation can be
-/// `usize::MAX` bytes long, so a saturated length makes the reservation fail.
-fn escaped_len(input: &[u8]) -> Option<usize> {
-    // Each replacement takes the place of one byte.
-    let extra = specials(input).fold(0usize, |total, (_, replacement)| {
-        total.saturating_add(replacement.len() - 1)
-    });
-    (extra != 0).then(|| input.len().saturating_add(extra))
+        .filter_map(|(index, &unit)| Some((index, replacement(unit)?)))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // These take precedence over the glob import above, so the tests below can
-    // ignore allocation failure.
-    fn escape(input: &str) -> Cow<'_, str> {
-        super::escape(input).unwrap()
+    /// Escapes into a buffer of exactly the computed size.
+    fn escape<T: Unit>(input: &[T]) -> Vec<T> {
+        let len = input.len() + extra_len(input);
+        let mut output = Vec::with_capacity(len);
+        let written = escape_into(input, &mut output.spare_capacity_mut()[..len]);
+        assert_eq!(written, len);
+        // SAFETY: `escape_into` has initialised the first `written` elements.
+        unsafe { output.set_len(written) };
+        output
     }
 
-    fn escape_bytes(input: &[u8]) -> Cow<'_, [u8]> {
-        super::escape_bytes(input).unwrap()
-    }
-
-    /// Checks both functions against the expected output.
+    /// Checks every width that can hold the text.
     fn check(input: &str, expected: &str) {
-        let text = escape(input);
-        let bytes = escape_bytes(input.as_bytes());
-        assert_eq!(text, expected);
-        assert_eq!(bytes, expected.as_bytes());
+        fn check_width<T: Unit + PartialEq + std::fmt::Debug>(
+            input: &str,
+            expected: &str,
+            convert: impl Fn(char) -> Option<T>,
+        ) {
+            let Some(input) = input.chars().map(&convert).collect::<Option<Vec<T>>>() else {
+                return;
+            };
+            let expected: Vec<T> = expected.chars().map(|c| convert(c).unwrap()).collect();
+            assert_eq!(escape(&input), expected);
+            assert_eq!(extra_len(&input) == 0, input == expected);
+        }
 
-        let unchanged = input == expected;
-        assert_eq!(matches!(text, Cow::Borrowed(_)), unchanged);
-        assert_eq!(matches!(bytes, Cow::Borrowed(_)), unchanged);
+        check_width(input, expected, |c| u8::try_from(u32::from(c)).ok());
+        check_width(input, expected, |c| u16::try_from(u32::from(c)).ok());
+        check_width(input, expected, |c| Some(u32::from(c)));
     }
 
-    fn assert_borrowed(input: &str) {
-        match escape(input) {
-            Cow::Borrowed(output) => assert!(std::ptr::eq(output, input)),
-            Cow::Owned(_) => panic!("escape allocated"),
-        }
-        match escape_bytes(input.as_bytes()) {
-            Cow::Borrowed(output) => assert!(std::ptr::eq(output, input.as_bytes())),
-            Cow::Owned(_) => panic!("escape_bytes allocated"),
-        }
+    fn check_unchanged(input: &str) {
+        check(input, input);
     }
 
     #[test]
     fn empty() {
-        assert_borrowed("");
+        check_unchanged("");
     }
 
     #[test]
-    fn no_specials_borrows_the_input() {
-        assert_borrowed("Hello, World! 123 #;=/`");
+    fn no_specials() {
+        check_unchanged("Hello, World! 123 #;=/`");
     }
 
     #[test]
@@ -178,7 +173,7 @@ mod tests {
     fn non_ascii_text() {
         for text in ["Grüße, Österreich", "Привет мир", "漢字かな한글", "🦀👩‍👩‍👧"]
         {
-            assert_borrowed(text);
+            check_unchanged(text);
             check(
                 &format!("<{text}&{text}>"),
                 &format!("&lt;{text}&amp;{text}&gt;"),
@@ -188,45 +183,66 @@ mod tests {
 
     #[test]
     fn embedded_nul() {
-        assert_borrowed("a\0b");
+        check_unchanged("a\0b");
         check("\0<\0>\0", "\0&lt;\0&gt;\0");
     }
 
     #[test]
+    fn surrogates_are_copied() {
+        assert_eq!(extra_len(&[0xD83Du16, 0xDE00, 0xDFFF]), 0);
+        assert_eq!(
+            escape(&[0xD83Du16, 0xDE00, 0x3C]),
+            [0xD83D, 0xDE00, 0x26, 0x6C, 0x74, 0x3B]
+        );
+        assert_eq!(
+            escape(&[0xD800u32, 0x1F980, 0x3C]),
+            [0xD800, 0x1F980, 0x26, 0x6C, 0x74, 0x3B]
+        );
+    }
+
+    /// Only the whole value counts, not its low byte: U+013C is not `<`.
+    #[test]
+    fn wide_characters_are_not_mistaken_for_specials() {
+        for special in *b"&<>\"'" {
+            for high in 1..=0xFF {
+                let unit = high << 8 | u16::from(special);
+                assert_eq!(extra_len(&[unit]), 0);
+                assert_eq!(extra_len(&[u32::from(unit)]), 0);
+                assert_eq!(extra_len(&[u32::from(high) << 16 | u32::from(special)]), 0);
+            }
+        }
+    }
+
+    // Miri interprets the code and needs minutes for these sizes.
+    #[test]
+    #[cfg_attr(miri, ignore)]
     fn large_strings() {
-        assert_borrowed(&"abcdé".repeat(200_000));
+        check_unchanged(&"abcdé".repeat(200_000));
         check(&"a<é".repeat(200_000), &"a&lt;é".repeat(200_000));
         check(&"\"".repeat(1_000_000), &"&#34;".repeat(1_000_000));
     }
 
     #[test]
-    fn allocation_is_exact() {
-        for input in ["<", "a & b", "'\"<>&", "é<漢>🦀"] {
-            let Cow::Owned(text) = escape(input) else {
-                panic!("expected an owned string");
-            };
-            assert_eq!(text.capacity(), text.len());
-
-            let Cow::Owned(bytes) = escape_bytes(input.as_bytes()) else {
-                panic!("expected an owned vector");
-            };
-            assert_eq!(bytes.capacity(), bytes.len());
-        }
+    fn longer_output_is_filled_from_the_start() {
+        let mut output = [MaybeUninit::new(b'.'); 8];
+        assert_eq!(escape_into(b"a<b", &mut output), 6);
+        // SAFETY: the array was created initialised.
+        let output = output.map(|unit| unsafe { unit.assume_init() });
+        assert_eq!(&output, b"a&lt;b..");
     }
 
     #[test]
-    fn surrogate_bytes_are_preserved() {
-        // U+D800 and U+DFFF encoded with "surrogatepass".
-        let unchanged: &[u8] = b"a\xed\xa0\x80\xed\xbf\xbfb";
-        assert!(matches!(
-            escape_bytes(unchanged),
-            Cow::Borrowed(output) if std::ptr::eq(output, unchanged)
-        ));
-        assert_eq!(escape_bytes(b"\xed\xa0\x80<").as_ref(), b"\xed\xa0\x80&lt;");
-        assert_eq!(
-            escape_bytes(b"&\xed\xbf\xbf'").as_ref(),
-            b"&amp;\xed\xbf\xbf&#39;"
-        );
+    fn too_short_output_panics() {
+        for input in ["<", "<a", "a<", "abc"] {
+            let input = input.as_bytes();
+            let len = input.len() + extra_len(input);
+            for short in 0..len {
+                let result = std::panic::catch_unwind(|| {
+                    escape_into(input, &mut vec![MaybeUninit::uninit(); short])
+                });
+                assert!(result.is_err());
+            }
+        }
     }
 
     #[test]
@@ -257,12 +273,14 @@ mod tests {
             (state >> 33) as usize % bound
         };
 
-        for _ in 0..20_000 {
-            // Using only a prefix or suffix of the alphabet in some rounds
-            // gives both all-special and special-free inputs.
-            let (low, high) = match next(4) {
+        for _ in 0..if cfg!(miri) { 200 } else { 20_000 } {
+            // Using only a part of the alphabet in some rounds gives all-special
+            // and special-free inputs, and inputs that fit the narrower widths.
+            let (low, high) = match next(6) {
                 0 => (0, 5),
                 1 => (5, ALPHABET.len()),
+                2 => (0, 10),
+                3 => (0, 12),
                 _ => (0, ALPHABET.len()),
             };
             let input: String = (0..next(64))

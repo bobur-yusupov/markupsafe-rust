@@ -1,0 +1,10 @@
+target,phase6_build,new_build,wanted,met
+"first call, non-ASCII, from 1 KB, unchanged (15 cells), C/Rust",0.369153,2.30462,>= 0.90,True
+"first call, non-ASCII, from 1 KB, changed (15 cells), C/Rust",0.276176,1.19004,>= 0.90,True
+"worst of these cells (now emoji-10000b-d10), C/Rust",0.0678644,0.785023,>= 0.75,True
+"first call, non-ASCII, 10 and 100 B, unchanged (7 cells), C/Rust",0.28009,0.715819,better than before,True
+"first call, non-ASCII, 10 and 100 B, changed (6 cells), C/Rust",0.244601,0.792013,better than before,True
+"clean ASCII (13 rows), slower than before beyond the noise",,6,0,False
+  lowest old/new (ascii-10000b-d0 warm),,0.65933,,
+"peak memory above C, changed text, MB (largest)",25.9809,0,<= 0.25,True
+"memory kept after the call above C, MB (largest)",10.0024,0,<= 0.25,True

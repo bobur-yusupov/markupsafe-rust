@@ -1,0 +1,214 @@
+Hot loops of the INSTALLED extension modules. Written by disasm.py.
+AT&T syntax. Notes on the right were added by hand.
+
+c and c_o3 have identical .text, .rodata and .plt sections. For this source,
+GCC generates the same code for -O2 and -O3, so everything about c is also
+true for c_o3. Only the debug information differs, and with it the hash.
+
+No loop is vectorised, in any of the three: each step loads one character.
+
+==============================================================================
+c  sha256 c3e1c3f9418471695f8031f74535a1cbf92a0e3640efa1fdc96f87ec01b1a7ee
+
+--- count pass, 1 byte per code point (GET_DELTA)
+    {'instructions': 18, 'conditional_jumps': 7, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  11e8: cmp $0x22,%cl                               ; characters below '<': is it a double quote?
+  11eb: je 11f5 <+0x95>
+  11ed: sub $0x26,%ecx                              ; or & or '? One comparison for both
+  11f0: cmp $0x1,%cl
+  11f3: ja 11f9 <+0x99>                             ;   taken by space, digits and most punctuation
+  11f5: add $0x4,%r9                                ; " & ' add 4
+  11f9: cmp %rax,%r13                               ; end of input?
+  11fc: je 121a <+0xba>
+  11fe: movzbl (%rax),%ecx                          ; loop entry: load ONE character
+  1201: add $0x1,%rax
+  1205: cmp $0x3c,%cl                               ; compare with '<'
+  1208: je 1211 <+0xb1>                             ;   taken by <
+  120a: jbe 11e8 <+0x88>                            ;   taken by everything below '<', INCLUDING SPACES AND DIGITS; not taken by letters
+  120c: cmp $0x3e,%cl                               ; compare with '>'
+  120f: jne 11f9 <+0x99>                            ;   taken by letters and all of U+0080-00FF
+  1211: add $0x3,%r9                                ; < > add 3
+  1215: cmp %rax,%r13
+  1218: jne 11fe <+0x9e>
+
+--- count pass, 2 bytes per code point
+    {'instructions': 18, 'conditional_jumps': 7, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  13c0: cmp $0x22,%cx
+  13c4: je 13cf <+0x26f>
+  13c6: sub $0x26,%ecx
+  13c9: cmp $0x1,%cx
+  13cd: ja 13d3 <+0x273>
+  13cf: add $0x4,%rsi
+  13d3: cmp %r14,%rax
+  13d6: jae 13f6 <+0x296>
+  13d8: movzwl (%rax),%ecx                          ; load ONE code point; otherwise the same branches
+  13db: add $0x2,%rax
+  13df: cmp $0x3c,%cx
+  13e3: je 13ed <+0x28d>
+  13e5: jbe 13c0 <+0x260>                           ;   taken by spaces and digits, not by letters or Cyrillic
+  13e7: cmp $0x3e,%cx
+  13eb: jne 13d3 <+0x273>
+  13ed: add $0x3,%rsi
+  13f1: cmp %r14,%rax
+  13f4: jb 13d8 <+0x278>
+
+--- count pass, 4 bytes per code point
+    {'instructions': 18, 'conditional_jumps': 7, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  12e0: cmp $0x22,%ecx
+  12e3: je 12ed <+0x18d>
+  12e5: sub $0x26,%ecx
+  12e8: cmp $0x1,%ecx
+  12eb: ja 12f1 <+0x191>
+  12ed: add $0x4,%rdi
+  12f1: cmp %r12,%rax
+  12f4: jae 1311 <+0x1b1>
+  12f6: mov (%rax),%ecx                             ; load ONE code point; otherwise the same branches
+  12f8: add $0x4,%rax
+  12fc: cmp $0x3c,%ecx
+  12ff: je 1308 <+0x1a8>
+  1301: jbe 12e0 <+0x180>
+  1303: cmp $0x3e,%ecx
+  1306: jne 12f1 <+0x191>
+  1308: add $0x3,%rdi
+  130c: cmp %r12,%rax
+  130f: jb 12f6 <+0x196>
+
+--- write pass, 1 byte per code point (DO_ESCAPE), loop head
+    {'instructions': 9, 'conditional_jumps': 1, 'indirect_jumps': 1, 'calls': 0, 'vector_instructions': 0}
+  1290: movzbl (%r12),%eax                          ; load ONE character
+  1295: sub $0x22,%eax                              ; one range check for " to >, ...
+  1298: cmp $0x1c,%al
+  129a: ja 1618 <+0x4b8>                            ;   ... taken by spaces and letters, not by digits and , . - / ; =
+  12a0: lea 0xd59(%rip),%rdx # 2000 <+0x6c0>
+  12a7: movzbl %al,%eax
+  12aa: movslq (%rdx,%rax,4),%rax
+  12ae: add %rdx,%rax
+  12b1: notrack jmp *%rax                           ; indirect jump through a table, one target per special
+
+--- write pass, 1 byte, ordinary character and loop end
+    {'instructions': 4, 'conditional_jumps': 1, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  1618: add $0x1,%rbx                               ; ncopy++
+  161c: nopl 0x0(%rax)
+  1620: add $0x1,%r12
+  1624: cmp %r12,%r13
+  1627: jne 1290 <+0x130>
+
+--- write pass, 1 byte, one of the five replacements
+    {'instructions': 8, 'conditional_jumps': 0, 'indirect_jumps': 0, 'calls': 1, 'vector_instructions': 0}
+  1640: mov %r12,%rsi
+  1643: mov %rbx,%rdx
+  1646: sub %rbx,%rsi
+  1649: call 1080 <memcpy@plt>                      ; copies the text since the last special; called even for length 0
+  164e: mov %r15d,(%rbx,%rax,1)                     ; the replacement: a single 4-byte store, no call
+  1652: lea 0x4(%rax,%rbx,1),%rdi
+  1657: xor %ebx,%ebx
+  1659: jmp 1620 <+0x4c0>
+
+==============================================================================
+rust  sha256 d1a85778bb6e3d337098067db5f6b6f6274c101ef9a86ae84ed381d6acf9c043
+
+--- count pass (escaped_len), inlined into the PyO3 wrapper
+    {'instructions': 14, 'conditional_jumps': 3, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  1c460: inc %rdi
+  1c463: cmp %rdi,%r12                              ; end of input?
+  1c466: je 1c48f <+0x52f>
+  1c468: movzbl (%r15,%rdi,1),%r8d                  ; loop entry: load ONE byte
+  1c46d: add $0xde,%r8b                             ; one range check for " to >, ...
+  1c471: cmp $0x1c,%r8b
+  1c475: ja 1c460 <+0x500>                          ;   ... taken by spaces, letters and all bytes from 0x80; not by digits and , . - / ; =
+  1c477: movzbl %r8b,%r8d
+  1c47b: bt %r8d,%ecx                               ; bit mask: is it one of the five?
+  1c47f: jae 1c460 <+0x500>                         ;   taken by digits and punctuation in the range
+  1c481: movzbl (%r8,%rdx,1),%r8d                   ; extra length from a table, no branch per special
+  1c486: add %r8,%rax
+  1c489: cmovb %rsi,%rax                            ; saturating_add, no branch
+  1c48d: jmp 1c460 <+0x500>
+
+--- write pass (escape), search for the next special
+    {'instructions': 13, 'conditional_jumps': 3, 'indirect_jumps': 0, 'calls': 0, 'vector_instructions': 0}
+  1c6a0: lea (%r14,%rbp,1),%rax
+  1c6a4: inc %rax
+  1c6a7: inc %rbp
+  1c6aa: cmp %r13,%rax
+  1c6ad: je 1c834 <+0x8d4>
+  1c6b3: movzbl (%r14,%rbp,1),%eax                  ; load ONE byte
+  1c6b8: add $0xde,%al
+  1c6ba: cmp $0x1d,%al
+  1c6bc: jae 1c6a0 <+0x740>                         ; same range check
+  1c6be: movzbl %al,%eax
+  1c6c1: mov $0x14000031,%edx
+  1c6c6: bt %eax,%edx
+  1c6c9: jae 1c6a0 <+0x740>                         ; same bit mask
+
+--- write pass (escape), work per special
+    {'instructions': 70, 'conditional_jumps': 11, 'indirect_jumps': 0, 'calls': 2, 'vector_instructions': 0}
+  1c6cb: mov 0x8(%rsp),%rdx
+  1c6d0: add %rbp,%rdx
+  1c6d3: mov %rdx,0x18(%rsp)
+  1c6d8: jb 1cf38 <+0xfd8>                          ; slice bounds check: overflow
+  1c6de: cmp %r12,0x18(%rsp)
+  1c6e3: ja 1cf38 <+0xfd8>                          ; slice bounds check: end
+  1c6e9: lea -0xe1c0(%rip),%rdx # e530 <+0x37e>
+  1c6f0: movzbl (%rax,%rdx,1),%edx                  ; length of the replacement from a table
+  1c6f4: mov %rdx,0x10(%rsp)
+  1c6f9: lea 0x431d8(%rip),%rdx # 5f8d8 <+0xf8>
+  1c700: mov (%rdx,%rax,8),%rax                     ; pointer to the replacement from a table
+  1c704: mov %rax,0x68(%rsp)
+  1c709: cmp %r12,0x8(%rsp)
+  1c70e: je 1c748 <+0x7e8>
+  1c710: cmpq $0x0,0x8(%rsp)
+  1c716: je 1c728 <+0x7c8>
+  1c718: mov 0x8(%rsp),%rax
+  1c71d: cmpb $0xbf,(%r15,%rax,1)
+  1c722: jle 1cf38 <+0xfd8>                         ; char boundary check at the start of the slice
+  1c728: mov 0x18(%rsp),%rax
+  1c72d: add %rcx,%rax
+  1c730: test %rax,%rax
+  1c733: je 1c748 <+0x7e8>
+  1c735: mov 0x8(%rsp),%rax
+  1c73a: add %r15,%rax
+  1c73d: cmpb $0xc0,0x0(%rbp,%rax,1)
+  1c742: jl 1cf38 <+0xfd8>                          ; char boundary check at the end of the slice
+  1c748: mov %rcx,0x60(%rsp)
+  1c74d: mov 0x20(%rsp),%rax
+  1c752: mov 0x30(%rsp),%rdx
+  1c757: mov %rax,%rcx
+  1c75a: sub %rdx,%rcx
+  1c75d: cmp %rcx,%rbp
+  1c760: ja 1c801 <+0x8a1>                          ; capacity check before the first push_str
+  1c766: test %rbp,%rbp
+  1c769: je 1c794 <+0x834>                          ; skips the copy if the text before the special is empty
+  1c76b: mov %rdx,0x70(%rsp)
+  1c770: mov 0x8(%rsp),%rax
+  1c775: lea (%r15,%rax,1),%rsi
+  1c779: mov 0x28(%rsp),%rdi
+  1c77e: add %rdx,%rdi
+  1c781: mov %rbp,%rdx
+  1c784: call *0x45496(%rip) # 61c20 <memcpy@GLIBC_2.14>; call 1: copies the text since the last special
+  1c78a: mov 0x70(%rsp),%rdx
+  1c78f: mov 0x20(%rsp),%rax
+  1c794: lea (%rdx,%rbp,1),%rsi
+  1c798: mov %rsi,0x30(%rsp)
+  1c79d: sub %rdx,%rax
+  1c7a0: sub %rbp,%rax
+  1c7a3: cmp 0x10(%rsp),%rax
+  1c7a8: jb 1c81b <+0x8bb>                          ; capacity check before the second push_str
+  1c7aa: mov %rsi,0x70(%rsp)
+  1c7af: mov 0x18(%rsp),%rax
+  1c7b4: inc %rax
+  1c7b7: mov %rax,0x18(%rsp)
+  1c7bc: add %rbp,%r14
+  1c7bf: inc %r14
+  1c7c2: mov 0x28(%rsp),%rdi
+  1c7c7: add %rsi,%rdi
+  1c7ca: mov 0x68(%rsp),%rsi
+  1c7cf: mov 0x10(%rsp),%rdx
+  1c7d4: call *0x45446(%rip) # 61c20 <memcpy@GLIBC_2.14>; call 2: copies the 4 or 5 bytes of the replacement
+  1c7da: mov 0x18(%rsp),%rax
+  1c7df: mov 0x70(%rsp),%rcx
+  1c7e4: add 0x10(%rsp),%rcx
+  1c7e9: mov %rcx,0x30(%rsp)
+  1c7ee: cmp %r13,%r14
+  1c7f1: mov 0x60(%rsp),%rcx
+  1c7f6: jne 1c694 <+0x734>
+  1c7fc: jmp 1ccab <+0xd4b>

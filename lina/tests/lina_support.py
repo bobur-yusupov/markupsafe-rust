@@ -44,8 +44,8 @@ def short(s: str) -> str:
 
 def check_same(c_func: EscapeInner, rust_func: EscapeInner, s: str) -> bool:
     """Assert that both backends agree with each other and with the model on
-    value, exact type and identity with the input. Return whether the input
-    needed escaping.
+    value, exact type, storage and identity with the input. Return whether the
+    input needed escaping.
 
     Comparisons are stored in booleans first so that pytest does not try to
     diff very large strings.
@@ -53,6 +53,7 @@ def check_same(c_func: EscapeInner, rust_func: EscapeInner, s: str) -> bool:
     changed = is_changed(s)
     expected = model(s)
     expected_type = str if changed else type(s)
+    storage = []
 
     for name, func in (("C", c_func), ("Rust", rust_func)):
         result = func(s)
@@ -66,7 +67,11 @@ def check_same(c_func: EscapeInner, rust_func: EscapeInner, s: str) -> bool:
         assert identical is not changed, (
             f"{name} identity with input is {identical} for {short(s)}"
         )
+        # ``==`` does not notice a wrong ASCII flag. The size, which also shows
+        # the width, and ``isascii`` do.
+        storage.append((str.__sizeof__(result), str.isascii(result)))
 
+    assert storage[0] == storage[1], f"storage differs for {short(s)}: {storage}"
     return changed
 
 

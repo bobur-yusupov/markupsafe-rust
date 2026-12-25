@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections.abc as cabc
 import random
+import sys
 import typing as t
 from types import ModuleType
 
@@ -130,6 +131,16 @@ def test_large(c_module: ModuleType, rust_module: ModuleType, filler: str) -> No
         SPECIALS * (LARGE_SIZE // len(SPECIALS)),
     ):
         check_same(c_module._escape_inner, rust_module._escape_inner, s)
+
+
+def test_all_code_points(c_module: ModuleType, rust_module: ModuleType) -> None:
+    """Every code point, in blocks. Blocks do not mix storage widths, so each
+    code point is handled in the width it is normally stored in.
+    """
+    for start in range(0, sys.maxunicode + 1, 0x80):
+        block = "".join(map(chr, range(start, start + 0x80)))
+        check_same(c_module._escape_inner, rust_module._escape_inner, block)
+        check_same(c_module._escape_inner, rust_module._escape_inner, f"{block}<")
 
 
 class Plain(str):
