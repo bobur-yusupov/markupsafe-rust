@@ -103,8 +103,7 @@ def main() -> None:
             info["compile_command"] = re.findall(r"^.*gcc .*-c .*$", log, re.M)
         elif name == "rust":
             info["compile_command"] = [
-                m[:900]
-                for m in re.findall(r"rustc --crate-name _speedups .*", log)
+                m[:900] for m in re.findall(r"rustc --crate-name _speedups .*", log)
             ]
 
         envs[name] = {**info, "wheel": wheel.name, "python_files": files}

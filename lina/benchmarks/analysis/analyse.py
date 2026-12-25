@@ -43,9 +43,38 @@ TIMING_FILES = (
 # t(0.975, df)
 T975 = dict(
     enumerate(
-        (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
-         2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
-         2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042),
+        (
+            12.706,
+            4.303,
+            3.182,
+            2.776,
+            2.571,
+            2.447,
+            2.365,
+            2.306,
+            2.262,
+            2.228,
+            2.201,
+            2.179,
+            2.160,
+            2.145,
+            2.131,
+            2.120,
+            2.110,
+            2.101,
+            2.093,
+            2.086,
+            2.080,
+            2.074,
+            2.069,
+            2.064,
+            2.060,
+            2.056,
+            2.052,
+            2.048,
+            2.045,
+            2.042,
+        ),
         start=1,
     )
 )
@@ -136,8 +165,11 @@ def t_two_sided_p(t, df):
     if x >= 1:
         return 1.0
     front = math.exp(
-        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
-        + a * math.log(x) + b * math.log(1 - x)
+        math.lgamma(a + b)
+        - math.lgamma(a)
+        - math.lgamma(b)
+        + a * math.log(x)
+        + b * math.log(1 - x)
     )
     if x < (a + 1) / (a + b + 2):
         return front * beta_fraction(a, b, x) / a
@@ -166,8 +198,12 @@ def add_bonferroni(rows):
         v = r["verdict"]
         if not (v == "faster" and low > 1 or v == "slower" and high < 1):
             v = v if v == "too few rounds" else "inconclusive"
-        r |= {"bonferroni_m": m, "ci_low_bonf": low, "ci_high_bonf": high,
-              "verdict_bonferroni": v}
+        r |= {
+            "bonferroni_m": m,
+            "ci_low_bonf": low,
+            "ci_high_bonf": high,
+            "verdict_bonferroni": v,
+        }
 
 
 def bootstrap(d):
@@ -213,8 +249,15 @@ def cell_sort(datasets):
     def key(cell):
         function, scenario, dataset, malloc = cell
         d = datasets[dataset]
-        return (function, scenario, d["category"], d["density"], d["variant"],
-                d["size"], malloc)
+        return (
+            function,
+            scenario,
+            d["category"],
+            d["density"],
+            d["variant"],
+            d["size"],
+            malloc,
+        )
 
     return key
 
@@ -282,7 +325,9 @@ def timing(cells, datasets):
                         "script": script,
                         "matrices": "+".join(matrices),
                         "n": len(m),
-                        "total_values": sum(len(r["values_s"][measure]) for r in records),
+                        "total_values": sum(
+                            len(r["values_s"][measure]) for r in records
+                        ),
                         "mean_ns": mean,
                         "median_ns": median,
                         "stdev_ns": st.stdev(m),
@@ -331,7 +376,11 @@ def noise(cells, datasets):
                         else "no",
                     }
                     | res
-                    | {"abs_deviation": abs(res["speedup"] - 1) if res["n"] > 1 else None}
+                    | {
+                        "abs_deviation": abs(res["speedup"] - 1)
+                        if res["n"] > 1
+                        else None
+                    }
                 )
     return rows
 
@@ -477,8 +526,19 @@ def robustness(records, datasets, main_speedups, main_encoding, floor):
             v = verdict(res, floor[script])
             vr = verdict(res, recomputed[script])
             rows.append(
-                {k: base[k] for k in ("campaign", "function", "scenario", "measure", "dataset",
-                                      "malloc", "comparison", "script")}
+                {
+                    k: base[k]
+                    for k in (
+                        "campaign",
+                        "function",
+                        "scenario",
+                        "measure",
+                        "dataset",
+                        "malloc",
+                        "comparison",
+                        "script",
+                    )
+                }
                 | {
                     "check": check,
                     "n_primary": base["n"],
@@ -490,8 +550,10 @@ def robustness(records, datasets, main_speedups, main_encoding, floor):
                     "ci_high": res.get("ci_high"),
                     "verdict_check": v,
                     "changed": change(base["verdict"], v),
-                    # not a valid verdict (section 7 needs 6 rounds); shows the direction
-                    "verdict_check_if_3_rounds_sufficed": verdict(res, floor[script], 3),
+                    # not a valid verdict (section 7 needs 6 rounds), only a direction
+                    "verdict_check_if_3_rounds_sufficed": verdict(
+                        res, floor[script], 3
+                    ),
                     "floor_recomputed": recomputed[script],
                     "verdict_recomputed_floor": vr,
                     "changed_recomputed_floor": change(base["verdict"], vr),
@@ -500,11 +562,18 @@ def robustness(records, datasets, main_speedups, main_encoding, floor):
         for base in main_encoding:
             cell = (base["function"], base["scenario"], base["dataset"], base["malloc"])
             by = cells.get(cell, {})
-            did = did_values(by, "rust", "c", penalty) if {"c", "rust"} <= by.keys() else []
+            did = (
+                did_values(by, "rust", "c", penalty)
+                if {"c", "rust"} <= by.keys()
+                else []
+            )
             v = excludes_zero(did) if len(did) >= MIN_ROUNDS else "too few rounds"
             rows.append(
                 {"campaign": "main"}
-                | {k: base[k] for k in ("function", "scenario", "dataset", "malloc", "script")}
+                | {
+                    k: base[k]
+                    for k in ("function", "scenario", "dataset", "malloc", "script")
+                }
                 | {
                     "measure": "cold-repass",
                     "comparison": "encoding cost (rust - c, ns)",
@@ -624,7 +693,10 @@ def malloc_policy(cells, datasets):
             res = ratio(default[backend], cells[cell][backend], "warm")
             row = describe(cell, datasets) | {"backend": backend, "n": res["n"]}
             del row["malloc"]
-            for name, slot in (("default", default[backend]), ("fixed", cells[cell][backend])):
+            for name, slot in (
+                ("default", default[backend]),
+                ("fixed", cells[cell][backend]),
+            ):
                 row[f"{name}_median_ns"] = st.median(samples(slot, "warm").values())
                 row[f"{name}_minflt"] = st.median(
                     st.median(r["minflt_per_call"]) for r in slot.values()
@@ -655,7 +727,9 @@ def validity(records, summaries):
                     "records_over_own_limit": sum(
                         max(r["calibration_s"]) > 1.25 * r["reference"] for r in mine
                     ),
-                    "blocks_rejected_by_this_backend": s["rejections_by_backend"].get(backend, 0),
+                    "blocks_rejected_by_this_backend": s["rejections_by_backend"].get(
+                        backend, 0
+                    ),
                     "records_over_1.05x": sum(not calm(r) for r in mine),
                     "records_with_throttle_rise": sum(not unthrottled(r) for r in mine),
                     "file_blocks": s["blocks"],
@@ -679,17 +753,36 @@ def content_table(rows, datasets):
         if d["category"].endswith("_letters"):
             continue
         twin = dataset.replace(d["category"], d["category"] + "_letters", 1)
-        row = {"category": d["category"], "size_bytes": d["size"],
-               "density": d["density"], "comparison": comparison}
+        row = {
+            "category": d["category"],
+            "size_bytes": d["size"],
+            "density": d["density"],
+            "comparison": comparison,
+        }
         for name, key in (("spaces", dataset), ("letters", twin)):
             r = found[key, comparison]
-            row |= {f"{name}_{k}": r[k] for k in
-                    ("n", "speedup", "ci_low", "ci_high", "verdict", "verdict_bonferroni")}
+            row |= {
+                f"{name}_{k}": r[k]
+                for k in (
+                    "n",
+                    "speedup",
+                    "ci_low",
+                    "ci_high",
+                    "verdict",
+                    "verdict_bonferroni",
+                )
+            }
         row["floor_from_main_throughput"] = r["floor"]
         out.append(row)
     order = ("ascii", "latin1", "cyrillic")
-    out.sort(key=lambda r: (r["comparison"], order.index(r["category"]),
-                            r["density"], r["size_bytes"]))
+    out.sort(
+        key=lambda r: (
+            r["comparison"],
+            order.index(r["category"]),
+            r["density"],
+            r["size_bytes"],
+        )
+    )
     return out
 
 
@@ -702,9 +795,20 @@ def calibration_check(records):
     rows = []
     for name in TIMING_FILES:
         mine = [r for r in records if r["file"] == name]
-        slow = lambda r: max(r["calibration_s"]) > 1.15 * r["reference"]
-        unit = lambda r: (r["round"], r["attempt"], r["function"], r["scenario"],
-                          r["dataset"], r["malloc"])
+
+        def slow(r):
+            return max(r["calibration_s"]) > 1.15 * r["reference"]
+
+        def unit(r):
+            return (
+                r["round"],
+                r["attempt"],
+                r["function"],
+                r["scenario"],
+                r["dataset"],
+                r["malloc"],
+            )
+
         row = {
             "file": name,
             "blocks": len({unit(r) for r in mine}),
@@ -719,9 +823,16 @@ def calibration_check(records):
         for cell, by in cells.items():
             scaled = {
                 backend: {
-                    u: r | {"values_s": {
-                        m: [v * r["reference"] / st.fmean(r["calibration_s"]) for v in values]
-                        for m, values in r["values_s"].items()}}
+                    u: r
+                    | {
+                        "values_s": {
+                            m: [
+                                v * r["reference"] / st.fmean(r["calibration_s"])
+                                for v in values
+                            ]
+                            for m, values in r["values_s"].items()
+                        }
+                    }
                     for u, r in slot.items()
                 }
                 for backend, slot in by.items()
@@ -730,7 +841,9 @@ def calibration_check(records):
                 for measure in measures(cell[1]):
                     if measure != "free" and a in by and b in by:
                         before = ratio(by[a], by[b], measure, boot=False)["speedup"]
-                        after = ratio(scaled[a], scaled[b], measure, boot=False)["speedup"]
+                        after = ratio(scaled[a], scaled[b], measure, boot=False)[
+                            "speedup"
+                        ]
                         moves.append(abs(after / before - 1))
         row["max_ratio_change_when_scaled"] = max(moves)
         rows.append(row)
@@ -739,7 +852,14 @@ def calibration_check(records):
 
 # --- memory ---------------------------------------------------------------------
 
-MEMORY = ("peak", "held_live", "held_rss", "retained_live", "retained_rss", "trimmed_rss")
+MEMORY = (
+    "peak",
+    "held_live",
+    "held_rss",
+    "retained_live",
+    "retained_rss",
+    "trimmed_rss",
+)
 
 
 def memory_metrics(record):
@@ -775,11 +895,21 @@ def memory():
             key = (r["method"], r["dataset"], r["mode"], r["backend"])
             found.setdefault(key, []).append(r)
     values = {k: [memory_metrics(r) for r in v] for k, v in found.items()}
-    medians = {k: {m: st.median(x[m] for x in v) for m in v[0]} for k, v in values.items()}
+    medians = {
+        k: {m: st.median(x[m] for x in v) for m in v[0]} for k, v in values.items()
+    }
     rows = []
-    order = lambda k: (k[0], data["datasets"][k[1]]["category"],
-                       data["datasets"][k[1]]["density"],
-                       data["datasets"][k[1]]["size"], k[2], BACKEND_ORDER.index(k[3]))
+
+    def order(k):
+        return (
+            k[0],
+            data["datasets"][k[1]]["category"],
+            data["datasets"][k[1]]["density"],
+            data["datasets"][k[1]]["size"],
+            k[2],
+            BACKEND_ORDER.index(k[3]),
+        )
+
     for key in sorted(found, key=order):
         method, dataset, mode, backend = key
         d = data["datasets"][dataset]
@@ -808,14 +938,20 @@ def memory():
         else:
             for m in values[key][0]:
                 x = [v[m] / 1e6 for v in values[key]]
-                row |= {f"{m}_mb": st.median(x), f"{m}_min_mb": min(x), f"{m}_max_mb": max(x)}
+                row |= {
+                    f"{m}_mb": st.median(x),
+                    f"{m}_min_mb": min(x),
+                    f"{m}_max_mb": max(x),
+                }
             c = medians.get((method, dataset, mode, "c"))
             # tracemalloc does not see Rust's buffers, so it cannot compare.
             if backend == "rust" and method == "os" and c:
                 for m in MEMORY:
                     diff = medians[key][m] - c[m]
                     row[f"{m}_rust_minus_c_mb"] = diff / 1e6
-                    row[f"{m}_rust_vs_c_percent"] = diff / c[m] * 100 if c[m] >= 1e6 else None
+                    row[f"{m}_rust_vs_c_percent"] = (
+                        diff / c[m] * 100 if c[m] >= 1e6 else None
+                    )
         rows.append(row)
     return rows
 
@@ -829,9 +965,16 @@ def main():
     records, datasets, _, summaries = load()
     main_records = [r for r in records if r["campaign"] == "main"]
     cells = index(main_records, lambda r: r["valid"])
-    content = index([r for r in records if r["campaign"] == "content"], lambda r: r["valid"])
-    tag = lambda name, rows: [{"campaign": name} | r for r in rows]
-    timing_rows = tag("main", timing(cells, datasets)) + tag("content", timing(content, datasets))
+    content = index(
+        [r for r in records if r["campaign"] == "content"], lambda r: r["valid"]
+    )
+
+    def tag(name, rows):
+        return [{"campaign": name} | r for r in rows]
+
+    timing_rows = tag("main", timing(cells, datasets)) + tag(
+        "content", timing(content, datasets)
+    )
     noise_rows = noise(cells, datasets)
     floor = floors(noise_rows)
     both = floors(noise_rows, ("c_aa", "c_o3"))
@@ -842,7 +985,9 @@ def main():
     main_speedups = [r for r in speedup_rows if r["campaign"] == "main"]
     main_timing = [r for r in timing_rows if r["campaign"] == "main"]
     encoding_rows = encoding(cells, datasets)
-    robust_rows, info = robustness(records, datasets, speedup_rows, encoding_rows, floor)
+    robust_rows, info = robustness(
+        records, datasets, speedup_rows, encoding_rows, floor
+    )
     for row in noise_rows:
         row["floor_of_script"] = floor[row["script"]]
         row["floor_with_c_o3"] = both[row["script"]]
@@ -864,9 +1009,18 @@ def main():
     print("floor", floor, "with c_o3", both)
     for check, (kept, recomputed) in info.items():
         mine = [r for r in robust_rows if r["check"] == check]
-        print(check, "records", kept, "of", len(records), "floor", recomputed,
-              dict(Counter(r["changed"] for r in mine)),
-              "recomputed floor", dict(Counter(r.get("changed_recomputed_floor") for r in mine)))
+        print(
+            check,
+            "records",
+            kept,
+            "of",
+            len(records),
+            "floor",
+            recomputed,
+            dict(Counter(r["changed"] for r in mine)),
+            "recomputed floor",
+            dict(Counter(r.get("changed_recomputed_floor") for r in mine)),
+        )
 
 
 if __name__ == "__main__":

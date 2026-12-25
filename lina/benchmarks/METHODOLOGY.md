@@ -178,14 +178,18 @@ def warm(loops, f, s):
     it = repeat(None, loops)
     t0 = perf_counter()
     for _ in it:
-        f(s)                    # the result is freed here, inside the timing
+        f(s)  # the result is freed here, inside the timing
     return perf_counter() - t0
 
-def pool(loops, f, s):          # returns cold; repass and free go to a side list
+
+def pool(loops, f, s):  # returns cold; repass and free go to a side list
     for _ in range(loops):
-        p = fresh_copies(s, N); touch(p)
-        cold += one_pass(f, p); repass += one_pass(f, p); free += timed(p.clear)
-    return cold / N             # pyperf divides by loops
+        p = fresh_copies(s, N)
+        touch(p)
+        cold += one_pass(f, p)
+        repass += one_pass(f, p)
+        free += timed(p.clear)
+    return cold / N  # pyperf divides by loops
 ```
 
 - **Freeing the result is included**, for all backends. It is a real cost and cannot be separated in

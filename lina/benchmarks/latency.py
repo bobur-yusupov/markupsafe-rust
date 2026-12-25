@@ -56,7 +56,14 @@ MATRIX_BACKENDS = {
     "expansion": BASE_BACKENDS,
     "content": BASE_BACKENDS,
 }
-ROUNDS = {"pilot": 2, "main": 8, "sensitivity": 8, "malloc": 8, "expansion": 7, "content": 8}
+ROUNDS = {
+    "pilot": 2,
+    "main": 8,
+    "sensitivity": 8,
+    "malloc": 8,
+    "expansion": 7,
+    "content": 8,
+}
 FIXED_MALLOC = (
     "glibc.malloc.mmap_threshold=33554432:glibc.malloc.trim_threshold=1073741824"
 )
