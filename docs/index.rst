@@ -30,12 +30,18 @@ Markup('&lt;em&gt;Hello&lt;/em&gt; &lt;strong&gt;World&lt;/strong&gt;')
 Installing
 ----------
 
-Install and update using `pip`_:
+This is a fork of MarkupSafe with an extension written in Rust. It is not on
+PyPI, where ``MarkupSafe`` is the original. Download the wheel for your Python
+version and platform from the `releases page`_, and install the file using `pip`_:
 
 .. code-block:: text
 
-    pip install -U MarkupSafe
+    pip install ./markupsafe-<version>-<platform>.whl
 
+If there is no wheel for your platform, use the one that ends in
+``py3-none-any.whl``. It is slower, but works everywhere.
+
+.. _releases page: https://github.com/bobur-yusupov/markupsafe-rust/releases
 .. _pip: https://pip.pypa.io/en/stable/quickstart/
 
 

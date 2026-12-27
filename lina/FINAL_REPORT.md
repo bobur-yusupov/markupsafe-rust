@@ -272,6 +272,17 @@ Other limits:
 | PyO3 import hang when memory runs out | rare, defect in PyO3 | no |
 | Continuous integration runs neither the Rust nor the own compatibility tests | later changes could break something unnoticed | no |
 
+**Update, 27 December 2026.** The table shows the state at the end of the experiment. Since then:
+
+- If the Rust build fails, or Rust is missing, the pure Python version is installed. PyPy and GraalPy use it directly.
+- Python 3.11 to 3.15 and free-threaded 3.14 and 3.15 match C for all code points on Linux x86-64. CI repeats the
+  compatibility tests on each of them.
+- A workflow builds wheels for Linux, macOS and Windows and runs the project's tests on each. Every other platform
+  gets a pure Python wheel.
+- `rust-version` is set, and CI runs the Rust and the compatibility tests.
+
+The isolated subinterpreters, the PyO3 import hang and the measurement from 100 KB are still open.
+
 Differences from C that remain on purpose: a non-string argument to the private function raises `TypeError` instead of
 `SystemError`, and some introspection details differ. Neither affects the public functions.
 
