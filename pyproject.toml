@@ -1,11 +1,12 @@
 [project]
 name = "MarkupSafe"
-version = "3.1.0.dev"
+version = "3.1.0+rust.1"
 description = "Safely add untrusted strings to HTML/XML markup."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE.txt"]
-maintainers = [{name = "Pallets", email = "contact@palletsprojects.com"}]
+authors = [{name = "Pallets"}]
+maintainers = [{name = "Bobur Yusupov"}]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
@@ -19,11 +20,10 @@ classifiers = [
 requires-python = ">=3.11"
 
 [project.urls]
-Donate = "https://palletsprojects.com/donate"
 Documentation = "https://markupsafe.palletsprojects.com/"
-Changes = "https://markupsafe.palletsprojects.com/page/changes/"
-Source = "https://github.com/pallets/markupsafe/"
-Chat = "https://discord.gg/pallets"
+Changes = "https://github.com/bobur-yusupov/markupsafe-rust/blob/main/CHANGES.rst"
+Source = "https://github.com/bobur-yusupov/markupsafe-rust/"
+Upstream = "https://github.com/pallets/markupsafe/"
 
 [dependency-groups]
 dev = [
@@ -57,14 +57,34 @@ typing = [
 ]
 
 [build-system]
-requires = ["maturin>=1.9,<2.0"]
-build-backend = "maturin"
+# The backend asks for Maturin only when it can build the Rust extension.
+requires = ["flit-core>=3.12,<4"]
+build-backend = "markupsafe_build"
+backend-path = ["backend"]
 
 [tool.maturin]
 manifest-path = "rust/Cargo.toml"
 python-source = "src"
 module-name = "markupsafe._speedups"
 bindings = "pyo3"
+locked = true
+
+[tool.flit.module]
+name = "markupsafe"
+
+[tool.flit.sdist]
+include = [
+    "backend/",
+    "docs/",
+    "rust/",
+    "tests/",
+    "CHANGES.rst",
+    "uv.lock",
+]
+exclude = [
+    "docs/_build/",
+    "rust/target/",
+]
 
 [tool.uv]
 default-groups = ["dev", "pre-commit", "tests", "typing"]
@@ -143,12 +163,16 @@ runner = "uv-venv-lock-runner"
 package = "wheel"
 wheel_build_env = ".pkg"
 constrain_package_deps = true
+pass_env = ["MARKUPSAFE_SPEEDUPS"]
 use_frozen_constraints = true
 dependency_groups = ["tests"]
 commands = [[
     "pytest", "-v", "--tb=short", "--basetemp={env_tmp_dir}",
     {replace = "posargs", default = [], extend = true},
 ]]
+
+[tool.tox.env_pkg_base]
+pass_env = ["MARKUPSAFE_SPEEDUPS"]
 
 [tool.tox.env.parallel]
 description = "check for free threading issues"
@@ -206,6 +230,16 @@ commands = [["uv", "lock", {replace = "posargs", default = ["-U"], extend = true
 
 [tool.cibuildwheel]
 build-frontend = "build[uv]"
+# There is no Rust toolchain that runs on 32-bit ARM with musl. That platform
+# uses the pure Python wheel, as do Android and iOS.
+skip = "*-musllinux_armv7l"
+test-groups = ["tests"]
+# The import fails if the wheel does not contain a working extension. Without
+# it, the tests would only cover the pure Python implementation.
+test-command = [
+    "python -c \"import markupsafe._speedups\"",
+    "python -m pytest {project}/tests",
+]
 
 [[tool.cibuildwheel.overrides]]
 select = "*-musllinux_ppc64le"
@@ -215,18 +249,14 @@ build-frontend = "build"
 [tool.cibuildwheel.linux]
 # overridden in workflow for parallel envs
 archs = ["x86_64", "aarch64", "armv7l", "ppc64le", "riscv64"]
+before-all = "curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+environment = {PATH = "$HOME/.cargo/bin:$PATH"}
 
 [tool.cibuildwheel.macos]
 archs = ["x86_64", "arm64"]
+before-all = "rustup target add x86_64-apple-darwin aarch64-apple-darwin"
 
 [tool.cibuildwheel.windows]
 # overridden in workflow for parallel envs
 archs = ["AMD64", "ARM64", "x86"]
-
-[tool.cibuildwheel.ios]
-archs = ["arm64_iphoneos", "arm64_iphonesimulator", "x86_64_iphonesimulator"]
-build-frontend = "build"
-
-[tool.cibuildwheel.android]
-archs = ["arm64_v8a", "x86_64"]
-build-frontend = "build"
+before-all = "rustup target add i686-pc-windows-msvc"

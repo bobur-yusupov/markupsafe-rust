@@ -1,3 +1,19 @@
+Version 3.1.0+rust.1
+--------------------
+
+Unreleased
+
+This is a fork of MarkupSafe, based on the development version of 3.1.0. It is
+not a release by the Pallets team.
+
+-   Replace the C extension with one written in Rust. Its results are the same.
+-   Add a pure Python wheel for platforms that have no other wheel, such as
+    Android and iOS.
+-   If the Rust extension cannot be built, install the pure Python version. Set
+    the environment variable ``MARKUPSAFE_SPEEDUPS`` to ``require`` to fail
+    instead, or to ``off`` to skip the extension.
+
+
 Version 3.1.0
 -------------
 

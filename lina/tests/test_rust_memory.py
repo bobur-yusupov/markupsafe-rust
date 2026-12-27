@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import sysconfig
 import tracemalloc
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -12,6 +13,8 @@ import pytest
 from lina_support import EscapeInner
 from lina_support import model
 from lina_support import run_python
+
+FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 
 class Sub(str):
@@ -59,6 +62,9 @@ def test_no_leak(rust_module: ModuleType, char: str, special: str, cls: type) ->
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="needs RLIMIT_AS and /proc")
+@pytest.mark.skipif(
+    FREE_THREADED, reason="mimalloc reserves memory, so the limit has no effect"
+)
 @pytest.mark.parametrize("unit", ("<", "\xe9<", "\ud800<"), ids=ascii)
 def test_out_of_memory_is_memory_error(unit: str, tmp_path: Path) -> None:
     """Running out of memory must raise, not abort the process or panic.
@@ -112,6 +118,9 @@ def test_threads(rust_module: ModuleType) -> None:
 def test_exhausted_memory_is_memory_error(unit: str, tmp_path: Path) -> None:
     """With even small allocations failing, creating the exception must not
     need memory that is no longer there.
+
+    Depending on the allocator, a few free blocks of the right size remain, so
+    results are kept until one call fails.
     """
     code = """
 import resource, sys
@@ -123,6 +132,7 @@ with open("/proc/self/statm") as f:
     used = int(f.read().split()[0]) * resource.getpagesize()
 resource.setrlimit(resource.RLIMIT_AS, (used + 30_000_000, hard))
 hold = [None] * 200_000
+results = [None] * 1000
 i = 0
 
 for size in (1 << 20, 1 << 16, 1 << 12, 1024, 600, *range(512, 0, -16)):
@@ -134,13 +144,14 @@ for size in (1 << 20, 1 << 16, 1 << 12, 1024, 600, *range(512, 0, -16)):
         pass
 
 try:
-    speedups._escape_inner(s)
+    for i in range(1000):
+        results[i] = speedups._escape_inner(s)
 except MemoryError:
     outcome = "MemoryError"
 else:
     outcome = "ok"
 
-del hold
+del hold, results
 print(outcome)
 """
     escaped = unit.encode("unicode_escape").decode("ascii")
@@ -157,7 +168,9 @@ def test_no_state_outlives_subinterpreter(
     that created them is gone. The debug allocator overwrites freed memory, so
     using such an object fails reliably.
     """
-    monkeypatch.setenv("PYTHONMALLOC", "malloc_debug")
+    # Free-threaded Python only has its own allocator.
+    allocator = "debug" if FREE_THREADED else "malloc_debug"
+    monkeypatch.setenv("PYTHONMALLOC", allocator)
     code = """
 import _interpreters
 
@@ -330,6 +343,9 @@ print("ok")
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="needs RLIMIT_AS and /proc")
+@pytest.mark.skipif(
+    FREE_THREADED, reason="mimalloc reserves memory, so the limit has no effect"
+)
 @pytest.mark.parametrize("unit", ("<", "\ud800<"), ids=ascii)
 def test_memory_error_keeps_no_reference(unit: str, tmp_path: Path) -> None:
     code = """
